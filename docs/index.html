@@ -376,14 +376,15 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px s
 .track.gone { visibility: hidden; }
 .hrt { position: absolute; left: 50%; top: calc(100% + var(--shift, 0px)); width: .3em; height: .27em; margin: .06em 0 0 -.15em; opacity: 0; transition: opacity .12s; }
 .ch.heart.on .hrt { opacity: 1; }   /* heart parts: a pink heart under the pink dot or line */
-.word.hstroke .hrt { display: none; }   /* with "Make heart letters pink" the letters show it instead */
+/* with "Make heart letters pink" the hearts stay too: the solid or pale heart tells forever from for now (Zan, Dec 2: option C2) */
 .hrt svg { display: block; width: 100%; height: 100%; }
 /* heart marks (the dot or line under a heart part, and heart parts in previews and word lists) are pink */
-:root { --hmark: var(--pink); }
+:root { --hmark: var(--pink); --hpale: color-mix(in srgb, var(--pink) 30%, var(--paper)); }
 .ch.heart.on::after, .ch.heart.on.multi::before { background: var(--hmark); }
 .ch.heart::after { display: block !important; }
 .ch.heart.multi::after { display: none !important; }
 .word.hstroke .ch.heart.on { color: var(--pink); }   /* option: heart letters in pink (the red dot or line stays) */
+.word.lightpre .ch:not(.on) { color: color-mix(in srgb, var(--ink) 22%, var(--paper)); }   /* option (off by default): the whole word in light grey before sliding; each letter turns dark as the bead reaches it */
 .word.fade .ch.on .hrt { opacity: 0; transition: opacity .45s; }
 .word .ch.silent.on { color: color-mix(in srgb, var(--ink) 38%, var(--paper)); }   /* silent e: clearly faded next to the sounded letters (light and dark mode), no cross-out */
 .word.fade .ch.on { color: transparent; transition: color .45s; }
@@ -825,7 +826,7 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px s
       <li><span class="wc-ex wc-alien" aria-hidden="true"><span id="wcAlien"></span><span class="wc-name" id="wcAlienName"></span></span>
         <p><b>Aliens.</b> Some words are made up but follow the same patterns. Read one and you get an alien, named after the word.</p></li>
       <li><span class="wc-ex wc-heart" aria-hidden="true" id="wcHeart"></span>
-        <p><b>Heart words.</b> Part of most words can be sounded out. A heart, or hearts, mark the part that can’t be, like <i>ai</i> in <i>said</i>, since that part needs to be learned “by heart.”</p></li>
+        <p><b>Heart words.</b> Part of most words can be sounded out. A heart, or hearts, mark the part that can’t be, like <i>ai</i> in <i>said</i>, since that part needs to be learned “by heart.” A pale heart marks a part with a pattern that’s taught later, like <i>c</i> in <i>city</i>.</p></li>
       <li><span class="wc-ex wc-ten" aria-hidden="true">10</span>
         <p><b>Every 10 words</b>, pause to re-read them and celebrate.</p></li>
     </ul>
@@ -967,7 +968,7 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px s
     <section class="grp"><h3>Look and sound</h3>
     <div class="row"><span class="lbl">Dark mode</span>
       <div class="seg" id="themeSeg"><button type="button" data-v="auto">Auto</button><button type="button" data-v="light">Light</button><button type="button" data-v="dark">Dark</button></div></div>
-    <div class="row checks"><label class="check"><input type="checkbox" id="bdChk"> Outline b and d</label><label class="check"><input type="checkbox" id="hsChk"> Make heart letters pink</label></div>
+    <div class="row checks"><label class="check"><input type="checkbox" id="bdChk"> Outline b and d</label><label class="check"><input type="checkbox" id="hsChk"> Make heart letters pink</label><label class="check"><input type="checkbox" id="lightChk"> Show the whole word in light grey before sliding</label></div>
     <div class="row voice-row"><span class="lbl">👂 voice</span>
       <div class="seg" id="voiceSeg"><button type="button" data-v="rec">Recorded voice</button><button type="button" data-v="device">Device voice</button></div>
       <p class="cur-voice" id="curVoice"></p>
@@ -999,7 +1000,7 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px s
     <div class="tip"><span class="lbl">Helping your reader</span>
       <p>Ask the reader to sound out each sound as they slide their finger. Encourage them to keep their voice going without stopping: “mmmaaap.” After sounding out the word and hearing what they said, they should say it again fast.</p>
       <p>The words include three types: “decodable,” “made-up” (but following typical decodable rules), and “heart words.”</p>
-      <p>A heart word has a part that doesn’t follow the rules taught so far. That part gets a heart and a pink dot or line: it’s learned “by heart,” and the rest is sounded out as usual. Many heart words come in families (<i>could, would, should</i>). This is a common approach in structured-literacy teaching. To practice them, choose the “Heart words” lessons.</p>
+      <p>A heart word has a part that doesn’t follow the rules taught so far. That part gets a heart and a pink dot or line: it’s learned “by heart,” and the rest is sounded out as usual. A solid heart marks a part that stays tricky (<i>ai</i> in <i>said</i>); a pale heart marks a part with a pattern that’s taught later (<i>c</i> in <i>city</i>). In Common words and in your own lesson lists, a pale heart goes away once that pattern has been taught. Many heart words come in families (<i>could, would, should</i>). This is a common approach in structured-literacy teaching. To practice them, choose the “Heart words” lessons.</p>
       <p>Many curricula also refer to “sight,” “sticky,” or “trick” words. These are typically a mix of common heart words and other common words that are “decodable” (spelled phonetically).</p>
       <p>To focus on common words, choose “Common words” and select the word list to draw from (top 10 most common, top 60, top 200, etc.). Then you can select if you want to focus on common words that are “decodable,” “heart words,” or both.</p>
       <p><a href="#" id="aboutLink">Learn more about the research behind this tool</a></p>
@@ -1085,7 +1086,7 @@ const OPENED_WITH_MOVE = /^#move=/.test(location.hash);
 })();
 
 // ---------- settings ----------
-const DEFAULTS ={ level: 'u', unit: 5, kinds: ['real', 'made'], cum: false, goal: 20, bd: false, hstroke: false, voice: 'rec' };   // b/d outlines off by default
+const DEFAULTS ={ level: 'u', unit: 5, kinds: ['real', 'made'], cum: false, goal: 20, bd: false, hstroke: false, light: false, voice: 'rec' };   // b/d outlines off by default
 let S = { ...DEFAULTS };
 let savedS = {};
 try { savedS = JSON.parse(localStorage.getItem('slideRead.settings') || '{}') || {}; } catch (e) {}
@@ -1101,6 +1102,8 @@ if (URL_BD !== null) S.bd = URL_BD;
 if (!S.pinkOff19) { S.hstroke = false; S.pinkOff19 = true; }   // once: pink heart letters off for everyone; turn on in Settings
 const URL_PINK = (() => { try { const v = new URLSearchParams(location.search).get('pink'); return v === '1' ? true : v === '0' ? false : null; } catch (e) { return null; } })();   // ?pink=1 / ?pink=0
 if (URL_PINK !== null) S.hstroke = URL_PINK;
+const URL_LIGHT = (() => { try { const v = new URLSearchParams(location.search).get('light'); return v === '1' ? true : v === '0' ? false : null; } catch (e) { return null; } })();   // ?light=1 / ?light=0
+if (URL_LIGHT !== null) S.light = URL_LIGHT;
 const URL_GOAL = (() => { try { const v = +new URLSearchParams(location.search).get('goal'); return Number.isInteger(v) && v >= 5 && v <= 200 ? v : null; } catch (e) { return null; } })();   // ?goal=20
 if (URL_GOAL !== null) S.goal = URL_GOAL;
 const URL_LESSON = (() => { try { const m = (new URLSearchParams(location.search).get('lesson') || '').match(/^([uhcf])-(\d+(?:\.\d+)?)$/); return m ? { level: m[1], unit: +m[2] } : null; } catch (e) { return null; } })();
@@ -1114,7 +1117,7 @@ function syncUrl() {   // the address carries the lesson, so copying it shares t
   try {
     const p = new URLSearchParams(location.search);
     if (isCustom(S.level)) p.delete('lesson'); else p.set('lesson', S.level + '-' + S.unit);
-    p.set('bd', S.bd ? '1' : '0'); p.set('pink', S.hstroke ? '1' : '0');   // b/d outlines on or off
+    p.set('bd', S.bd ? '1' : '0'); p.set('pink', S.hstroke ? '1' : '0'); if (S.light) p.set('light', '1'); else p.delete('light');   // b/d outlines on or off
     p.set('goal', String(S.goal || 20));   // the daily goal
     const q = p.toString().replace(/%2C/g, ','), url = location.pathname + (q ? '?' + q : '') + location.hash;
     if (url !== location.pathname + location.search + location.hash) window.history.replaceState(null, '', url);   // (the app's own 'history' is its list of words)
@@ -1672,6 +1675,9 @@ function prevWord() {
 // ---------- rendering ----------
 const word = $('word'), slate = $('slate'), track = $('track'), bead = $('bead'), trail = $('trail'), hint = $('hint');
 const HEART_SVG = '<i class="hrt" aria-hidden="true"><svg viewBox="0 0 24 22"><path d="M12 20.5S3 15 1.5 9.3C.5 5.4 2.9 1.5 6.7 1.5c2.3 0 4 1.2 5.3 3.1 1.3-1.9 3-3.1 5.3-3.1 3.8 0 6.2 3.9 5.2 7.8C21 15 12 20.5 12 20.5z" fill="var(--hmark)" stroke="var(--paper)" stroke-width="1.6"/></svg></i>';
+// a heart part whose pattern is taught later (night's igh): a pale heart with a pink edge; a solid heart is a part that
+// stays tricky (said's ai). Zan, Dec 2: option C of the heart-marks canvas.
+const HEART_SVG_LATER = '<i class="hrt" aria-hidden="true"><svg viewBox="0 0 24 22"><path d="M12 20.5S3 15 1.5 9.3C.5 5.4 2.9 1.5 6.7 1.5c2.3 0 4 1.2 5.3 3.1 1.3-1.9 3-3.1 5.3-3.1 3.8 0 6.2 3.9 5.2 7.8C21 15 12 20.5 12 20.5z" fill="var(--hpale)" stroke="var(--hmark)" stroke-width="2.4"/></svg></i>';
 let spans = [], geo = [], silent = -1, partner = -1, best = 0, active = null, done = false, scored = false, score = 0;
 
 function setup() {
@@ -1694,13 +1700,13 @@ function setup() {
       else {
         // in the UFLI order, a temporary heart drops at the UFLI lesson that teaches it (y as a vowel: lesson 73-74)
         const at = heartDrop(m[1], m[2], now);
-        segs.push({ text: m[1], kind: now >= at ? 'learned' : 'heart' });
+        segs.push({ text: m[1], kind: now >= at ? 'learned' : 'heart', later: !!m[2] });   // later: its pattern is taught in some lesson
       }
     }
     // a heart part stays one sound; a part she has learned joins the letters around it and is split into sounds as usual (c-all-ed)
     let run = '';
     const flush = () => { if (run) chunks(run, cord).forEach(c => { parts.push(c); hearts.push(false); }); run = ''; };
-    segs.forEach(sg => { if (sg.kind === 'heart') { flush(); parts.push(sg.text); hearts.push(true); } else run += sg.text; });
+    segs.forEach(sg => { if (sg.kind === 'heart') { flush(); parts.push(sg.text); hearts.push(sg.later ? 'later' : true); } else run += sg.text; });
     flush();
   } else parts = chunks(current.w, ord);
   silent = silentE(parts, ord);
@@ -1711,9 +1717,9 @@ function setup() {
     const s = document.createElement('span');
     // a pattern of several sounds (old, ing, ank, rested's -ed) gets a line with a dot on it for each sound
     const subs = !hearts[i] && patternSounds(c, i > 0 ? parts[i - 1] : '');
-    s.className = 'ch' + (c.length > 1 ? ' multi' : '') + (subs ? ' grp' : '') + (subs && subs.some(x => typeof x !== 'string') ? ' cle' : '') + (hearts[i] ? ' heart' : '') + (i === silent ? ' silent' : '');
+    s.className = 'ch' + (c.length > 1 ? ' multi' : '') + (subs ? ' grp' : '') + (subs && subs.some(x => typeof x !== 'string') ? ' cle' : '') + (hearts[i] ? ' heart' : '') + (hearts[i] === 'later' ? ' later' : '') + (i === silent ? ' silent' : '');
     s.innerHTML = (subs ? subs.map(x => typeof x === 'string' ? `<span class="sl">${letters(x)}</span>` : `<i class="qe">${letters(x.quiet)}</i>`).join('') : letters(c))
-      + (hearts[i] ? HEART_SVG : '');
+      + (hearts[i] ? (hearts[i] === 'later' ? HEART_SVG_LATER : HEART_SVG) : '');
     word.appendChild(s);
     return s;
   });
@@ -1726,6 +1732,7 @@ function setup() {
   resetBead();
   word.classList.toggle('trickmode', !!current.trick);
   word.classList.toggle('hstroke', !!S.hstroke); document.documentElement.classList.toggle('hpink', !!S.hstroke);
+  word.classList.toggle('lightpre', !!S.light);
   track.classList.toggle('gone', !!current.trick);
   if (current.trick) {
     spans.forEach(s => s.classList.add('on'));
@@ -2592,8 +2599,8 @@ function showCurLesson() {
 function syncPanel() {
   paintDaily();
   showVoiceHelp();
-  draft = { bd: !!S.bd, hs: !!S.hstroke };
-  $('bdChk').checked = draft.bd; $('hsChk').checked = draft.hs;
+  draft = { bd: !!S.bd, hs: !!S.hstroke, light: !!S.light };
+  $('bdChk').checked = draft.bd; $('hsChk').checked = draft.hs; $('lightChk').checked = draft.light;
   $('goalNow').textContent = `${goal} words` + (score ? ` (${score} read so far)` : '');
   showCurLesson();
 }
@@ -2649,8 +2656,9 @@ function label() {
 function applyDraft() {
   if (!draft) return;
   const bdChanged = draft.bd !== !!S.bd;
-  Object.assign(S, { bd: draft.bd, hstroke: draft.hs });
+  Object.assign(S, { bd: draft.bd, hstroke: draft.hs, light: draft.light });
   word.classList.toggle('hstroke', !!S.hstroke); document.documentElement.classList.toggle('hpink', !!S.hstroke);
+  word.classList.toggle('lightpre', !!S.light);
   save();
   if (bdChanged && current) redraw();
 }
@@ -2680,6 +2688,7 @@ new MutationObserver(() => { if (S.theme === 'light' || S.theme === 'dark') appl
 $('themeSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.theme = b.dataset.v; save(); applyTheme(); });
 applyTheme();
 $('hsChk').addEventListener('change', e => { draft.hs = e.target.checked; });
+$('lightChk').addEventListener('change', e => { draft.light = e.target.checked; });
 // font and letter spacing for the practice word; re-measure once the font has loaded
 function applyType() {
   word.classList.add('wide');   // wide letter spacing, always
