@@ -376,10 +376,10 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px s
 .track.gone { visibility: hidden; }
 .hrt { position: absolute; left: 50%; top: calc(100% + var(--shift, 0px)); width: .3em; height: .27em; margin: .06em 0 0 -.15em; opacity: 0; transition: opacity .12s; }
 .ch.heart.on .hrt { opacity: 1; }   /* heart parts: a pink heart under the pink dot or line */
-.word.hstroke .hrt { display: none; }   /* with "Make heart letters pink" the letters show it instead */
+/* with "Make heart letters pink" the hearts stay too: the solid or pale heart tells forever from for now (Zan, Dec 2: option C2) */
 .hrt svg { display: block; width: 100%; height: 100%; }
 /* heart marks (the dot or line under a heart part, and heart parts in previews and word lists) are pink */
-:root { --hmark: var(--pink); }
+:root { --hmark: var(--pink); --hpale: color-mix(in srgb, var(--pink) 30%, var(--paper)); }
 .ch.heart.on::after, .ch.heart.on.multi::before { background: var(--hmark); }
 .ch.heart::after { display: block !important; }
 .ch.heart.multi::after { display: none !important; }
@@ -826,7 +826,7 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px s
       <li><span class="wc-ex wc-alien" aria-hidden="true"><span id="wcAlien"></span><span class="wc-name" id="wcAlienName"></span></span>
         <p><b>Aliens.</b> Some words are made up but follow the same patterns. Read one and you get an alien, named after the word.</p></li>
       <li><span class="wc-ex wc-heart" aria-hidden="true" id="wcHeart"></span>
-        <p><b>Heart words.</b> Part of most words can be sounded out. A heart, or hearts, mark the part that can’t be, like <i>ai</i> in <i>said</i>, since that part needs to be learned “by heart.”</p></li>
+        <p><b>Heart words.</b> Part of most words can be sounded out. A heart, or hearts, mark the part that can’t be, like <i>ai</i> in <i>said</i>, since that part needs to be learned “by heart.” A pale heart marks a part with a pattern that’s taught later, like <i>c</i> in <i>city</i>.</p></li>
       <li><span class="wc-ex wc-ten" aria-hidden="true">10</span>
         <p><b>Every 10 words</b>, pause to re-read them and celebrate.</p></li>
     </ul>
@@ -1000,7 +1000,7 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px s
     <div class="tip"><span class="lbl">Helping your reader</span>
       <p>Ask the reader to sound out each sound as they slide their finger. Encourage them to keep their voice going without stopping: “mmmaaap.” After sounding out the word and hearing what they said, they should say it again fast.</p>
       <p>The words include three types: “decodable,” “made-up” (but following typical decodable rules), and “heart words.”</p>
-      <p>A heart word has a part that doesn’t follow the rules taught so far. That part gets a heart and a pink dot or line: it’s learned “by heart,” and the rest is sounded out as usual. Many heart words come in families (<i>could, would, should</i>). This is a common approach in structured-literacy teaching. To practice them, choose the “Heart words” lessons.</p>
+      <p>A heart word has a part that doesn’t follow the rules taught so far. That part gets a heart and a pink dot or line: it’s learned “by heart,” and the rest is sounded out as usual. A solid heart marks a part that stays tricky (<i>ai</i> in <i>said</i>); a pale heart marks a part with a pattern that’s taught later (<i>c</i> in <i>city</i>). In Common words and in your own lesson lists, a pale heart goes away once that pattern has been taught. Many heart words come in families (<i>could, would, should</i>). This is a common approach in structured-literacy teaching. To practice them, choose the “Heart words” lessons.</p>
       <p>Many curricula also refer to “sight,” “sticky,” or “trick” words. These are typically a mix of common heart words and other common words that are “decodable” (spelled phonetically).</p>
       <p>To focus on common words, choose “Common words” and select the word list to draw from (top 10 most common, top 60, top 200, etc.). Then you can select if you want to focus on common words that are “decodable,” “heart words,” or both.</p>
       <p><a href="#" id="aboutLink">Learn more about the research behind this tool</a></p>
@@ -1675,6 +1675,9 @@ function prevWord() {
 // ---------- rendering ----------
 const word = $('word'), slate = $('slate'), track = $('track'), bead = $('bead'), trail = $('trail'), hint = $('hint');
 const HEART_SVG = '<i class="hrt" aria-hidden="true"><svg viewBox="0 0 24 22"><path d="M12 20.5S3 15 1.5 9.3C.5 5.4 2.9 1.5 6.7 1.5c2.3 0 4 1.2 5.3 3.1 1.3-1.9 3-3.1 5.3-3.1 3.8 0 6.2 3.9 5.2 7.8C21 15 12 20.5 12 20.5z" fill="var(--hmark)" stroke="var(--paper)" stroke-width="1.6"/></svg></i>';
+// a heart part whose pattern is taught later (night's igh): a pale heart with a pink edge; a solid heart is a part that
+// stays tricky (said's ai). Zan, Dec 2: option C of the heart-marks canvas.
+const HEART_SVG_LATER = '<i class="hrt" aria-hidden="true"><svg viewBox="0 0 24 22"><path d="M12 20.5S3 15 1.5 9.3C.5 5.4 2.9 1.5 6.7 1.5c2.3 0 4 1.2 5.3 3.1 1.3-1.9 3-3.1 5.3-3.1 3.8 0 6.2 3.9 5.2 7.8C21 15 12 20.5 12 20.5z" fill="var(--hpale)" stroke="var(--hmark)" stroke-width="2.4"/></svg></i>';
 let spans = [], geo = [], silent = -1, partner = -1, best = 0, active = null, done = false, scored = false, score = 0;
 
 function setup() {
@@ -1697,13 +1700,13 @@ function setup() {
       else {
         // in the UFLI order, a temporary heart drops at the UFLI lesson that teaches it (y as a vowel: lesson 73-74)
         const at = heartDrop(m[1], m[2], now);
-        segs.push({ text: m[1], kind: now >= at ? 'learned' : 'heart' });
+        segs.push({ text: m[1], kind: now >= at ? 'learned' : 'heart', later: !!m[2] });   // later: its pattern is taught in some lesson
       }
     }
     // a heart part stays one sound; a part she has learned joins the letters around it and is split into sounds as usual (c-all-ed)
     let run = '';
     const flush = () => { if (run) chunks(run, cord).forEach(c => { parts.push(c); hearts.push(false); }); run = ''; };
-    segs.forEach(sg => { if (sg.kind === 'heart') { flush(); parts.push(sg.text); hearts.push(true); } else run += sg.text; });
+    segs.forEach(sg => { if (sg.kind === 'heart') { flush(); parts.push(sg.text); hearts.push(sg.later ? 'later' : true); } else run += sg.text; });
     flush();
   } else parts = chunks(current.w, ord);
   silent = silentE(parts, ord);
@@ -1714,9 +1717,9 @@ function setup() {
     const s = document.createElement('span');
     // a pattern of several sounds (old, ing, ank, rested's -ed) gets a line with a dot on it for each sound
     const subs = !hearts[i] && patternSounds(c, i > 0 ? parts[i - 1] : '');
-    s.className = 'ch' + (c.length > 1 ? ' multi' : '') + (subs ? ' grp' : '') + (subs && subs.some(x => typeof x !== 'string') ? ' cle' : '') + (hearts[i] ? ' heart' : '') + (i === silent ? ' silent' : '');
+    s.className = 'ch' + (c.length > 1 ? ' multi' : '') + (subs ? ' grp' : '') + (subs && subs.some(x => typeof x !== 'string') ? ' cle' : '') + (hearts[i] ? ' heart' : '') + (hearts[i] === 'later' ? ' later' : '') + (i === silent ? ' silent' : '');
     s.innerHTML = (subs ? subs.map(x => typeof x === 'string' ? `<span class="sl">${letters(x)}</span>` : `<i class="qe">${letters(x.quiet)}</i>`).join('') : letters(c))
-      + (hearts[i] ? HEART_SVG : '');
+      + (hearts[i] ? (hearts[i] === 'later' ? HEART_SVG_LATER : HEART_SVG) : '');
     word.appendChild(s);
     return s;
   });
