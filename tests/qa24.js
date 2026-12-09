@@ -66,7 +66,7 @@ async function fresh(b, W=1024, H=768, settings={level:'x',unit:20}) {
   pg = await fresh(b, 320, 568); await pg.click('#lsNext'); await pg.click('#goalQuick button[data-v="10"]'); await pg.click('#startBtn'); await pg.click('#warmSkip');
   for (let i = 0; i < 10; i++) await pg.evaluate(() => { win(); $('nextBtn').click(); });
   await pg.waitForTimeout(1200);
-  r = await pg.evaluate(() => { const c = document.querySelector('#goalCover .card'); const nb = $('newGoalBtn').getBoundingClientRect(); return { sh: c.scrollHeight, ch: c.clientHeight, btnBottom: nb.bottom, vh: innerHeight }; });
+  r = await pg.evaluate(() => { const c = document.querySelector('#goalCover .card'); const nb = $('flyBtn').getBoundingClientRect(); return { sh: c.scrollHeight, ch: c.clientHeight, btnBottom: nb.bottom, vh: innerHeight }; });
   ok('6 goal card fits 320x568', r.sh <= r.ch + 1 && r.btnBottom <= r.vh, JSON.stringify(r));
   await pg.screenshot({ path: OUT + '/goal_320_fix.png' });
   for (let i = 0; i < 10; i++) await pg.evaluate(() => {}); 

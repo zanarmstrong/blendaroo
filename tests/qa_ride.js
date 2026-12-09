@@ -1,0 +1,98 @@
+// The game layer between words: each alien's own move, the collection button's hop, the ride home after the goal
+// re-read (Fly home, then All done / My planet / Next lesson / 10 more), and the golden trade by beam. Also checks
+// that every scene skips on a tap, shows its end at once with reduced motion, and fits the four screen sizes.
+const { chromium } = require('playwright');
+const { ok, HTTP, OUT } = require('./qa_helpers');
+const URL = HTTP + process.cwd() + '/slide-and-read.html';
+async function fresh(b, W, H, opts = {}) {
+  const ctx = await b.newContext({ viewport: { width: W, height: H }, ...opts }), pg = await ctx.newPage();
+  pg.on('pageerror', e => console.log('PAGEERR', e.message));
+  await pg.addInitScript(() => { if (!sessionStorage.getItem('x')) { localStorage.clear(); localStorage.setItem('slideRead.welcomed', '1'); sessionStorage.setItem('x', 1); } });
+  await pg.goto(URL + '?lesson=u-5.8&goal=10'); await pg.waitForTimeout(400);   // a review lesson: plenty of words, made-up ones too
+  await pg.click('#startBtn');
+  try { await pg.waitForSelector('#warmSkip', { state: 'visible', timeout: 1500 }); await pg.click('#warmSkip'); } catch (e) {}
+  return { ctx, pg };
+}
+// read words until the goal card shows (and note the first made-up word on the way)
+async function toGoal(pg) {
+  return pg.evaluate(async () => {
+    let made = null;
+    for (let i = 0; i < 10; i++) {
+      win(); await new Promise(r => setTimeout(r, 20));
+      if (current.made && !made) made = { w: current.w, mv: !!document.querySelector('#creature .mv'), joinedBefore: $('mineBtn').classList.contains('joined') };
+      const wasMade = current.made; $('nextBtn').click();
+      if (wasMade && made && made.joined === undefined) made.joined = $('mineBtn').classList.contains('joined');
+    }
+    await new Promise(r => setTimeout(r, 300));
+    return made;
+  });
+}
+(async () => {
+  const b = await chromium.launch();
+  let { ctx, pg } = await fresh(b, 390, 844);
+  const made = await toGoal(pg);
+  ok('a made-up word: its alien carries its own move', made && made.mv, JSON.stringify(made));
+  ok('the collection button hops when a new alien joins (on the arrow tap)', made && !made.joinedBefore && made.joined, JSON.stringify(made));
+  let r = await pg.evaluate(() => ({ goal: !$('goalCover').hidden, fly: !$('flyBtn').disabled, old: ['moreBtn', 'nextLessonBtn', 'newGoalBtn'].some(id => $('goalCover').contains($(id))) }));
+  ok('goal card: Fly home waits for the re-read, and is the only choice', r.goal && !r.fly && !r.old, JSON.stringify(r));
+  await pg.evaluate(() => document.querySelectorAll('#goalWords .tile').forEach(t => t.click()));
+  ok('after the re-read, Fly home is ready', await pg.evaluate(() => !$('flyBtn').disabled && $('flyBtn').classList.contains('primary')));
+  await pg.click('#flyBtn'); await pg.waitForTimeout(4000);
+  r = await pg.evaluate(() => ({ ride: !$('rideCover').hidden, card: !$('rideCard').hidden, goal: !$('goalCover').hidden, names: todaysAliens(), beam: +$('rdBeam').getAttribute('opacity') }));
+  ok('Fly home: the ride plays (beam on, card not yet)', r.ride && !r.card && !r.goal && r.names.length > 0 && r.beam > 0, JSON.stringify(r));
+  await pg.screenshot({ path: OUT + '/ride_390x844.png' });
+  await pg.mouse.click(100, 100); await pg.waitForTimeout(500);
+  r = await pg.evaluate(() => ({ card: !$('rideCard').hidden, title: $('rideTitle').textContent, minis: document.querySelectorAll('#rideRow .ride-mini').length, n: todaysAliens().length, skip: $('rideSkip').hidden }));
+  ok('a tap skips to the card, which names today\'s aliens', r.card && r.skip && r.minis >= r.n && r.title.startsWith(r.n + ' alien'), JSON.stringify(r));
+  await pg.screenshot({ path: OUT + '/ride_card_390x844.png' });
+  await pg.click('#planetBtn'); await pg.waitForTimeout(200);
+  ok('My planet opens the solar system over the card', await pg.evaluate(() => !$('spaceCover').hidden && !$('rideCover').hidden));
+  await pg.click('#spaceBack'); await pg.waitForTimeout(200);
+  ok('back from the solar system: the card is still there', await pg.evaluate(() => $('spaceCover').hidden && !$('rideCard').hidden));
+  await pg.click('#moreBtn'); await pg.waitForTimeout(150);
+  r = await pg.evaluate(() => ({ ride: !$('rideCover').hidden, goal, score, w: !!current }));
+  ok('10 more: back to reading, goal +10', !r.ride && r.goal === 20 && r.score === 10 && r.w, JSON.stringify(r));
+  // the collection: a tap makes an alien do its move; the trade goes by beam and is saved before the scene ends
+  await pg.evaluate(() => { const names = DATA_U.flatMap(u => u.made).slice(0, 10); mine.earned = { ...mine.earned }; names.forEach(n => { mine.earned[n] = (mine.earned[n] || 0) + 1; }); saveProgress(); openMine(); });
+  await pg.click('#alienGrid .pile'); 
+  ok('collection: tapping an alien makes it dance', await pg.evaluate(() => document.querySelector('#alienGrid .pile').classList.contains('go')));
+  await pg.click('#tradeBtn');
+  await pg.evaluate(() => { for (let k = 0; k < 40 && pickedCount() < 10; k++) { const p = [...document.querySelectorAll('#alienGrid .pile')].find(x => (picked[x.dataset.name] || 0) < (P.aliens[x.dataset.name] || 0)); if (!p) break; p.click(); } });
+  await pg.click('#tradeGo'); await pg.waitForTimeout(2500);
+  r = await pg.evaluate(() => ({ beam: !$('beamCover').hidden, golden: P.golden.length }));
+  ok('trade: the ship beams them up, and the golden alien is saved at once', r.beam && r.golden === 1, JSON.stringify(r));
+  await pg.screenshot({ path: OUT + '/beam_390x844.png' });
+  await pg.mouse.click(50, 50); await pg.waitForTimeout(200);
+  ok('a tap ends the beam scene: back to the collection', await pg.evaluate(() => $('beamCover').hidden && !$('mineCover').hidden));
+  await ctx.close();
+  // All done and Next lesson, from the card
+  ({ ctx, pg } = await fresh(b, 1180, 820));
+  await toGoal(pg); await pg.evaluate(() => document.querySelectorAll('#goalWords .tile').forEach(t => t.click()));
+  await pg.click('#flyBtn'); await pg.waitForTimeout(5200); await pg.screenshot({ path: OUT + '/ride_1180x820.png' });
+  await pg.click('#rideSkip'); await pg.waitForTimeout(400);
+  r = await pg.evaluate(() => ({ next: $('rideNext').textContent, btn: !$('nextLessonBtn').hidden }));
+  ok('the card names the next lesson for the grown-up', r.btn && /^Next lesson: \S/.test(r.next), JSON.stringify(r));
+  await pg.screenshot({ path: OUT + '/ride_card_1180x820.png' });
+  const before = await pg.evaluate(() => S.level + '-' + S.unit);
+  await pg.click('#nextLessonBtn'); await pg.waitForTimeout(150);
+  r = await pg.evaluate(() => ({ l: S.level + '-' + S.unit, ready: !$('startCover').hidden, ride: !$('rideCover').hidden }));
+  ok('Next lesson: the following lesson, on the Ready card', r.l !== before && r.ready && !r.ride, JSON.stringify(r));
+  await ctx.close();
+  // reduced motion: no ride, the card at once; the card fits at each size
+  for (const [W, H] of [[844, 390], [390, 844], [320, 568], [1180, 820]]) {
+    ({ ctx, pg } = await fresh(b, W, H, { reducedMotion: 'reduce' }));
+    await toGoal(pg); await pg.evaluate(() => document.querySelectorAll('#goalWords .tile').forEach(t => t.click()));
+    await pg.click('#flyBtn'); await pg.waitForTimeout(150);
+    r = await pg.evaluate(() => { const c = $('rideCard').getBoundingClientRect(), d = $('newGoalBtn').getBoundingClientRect();
+      return { card: !$('rideCard').hidden, skip: $('rideSkip').hidden, top: c.top, bottom: c.bottom, btn: d.bottom, vh: innerHeight, vw: innerWidth, right: c.right }; });
+    ok(`reduced motion ${W}x${H}: the card at once, on screen`, r.card && r.skip && r.top >= 0 && r.bottom <= r.vh + 1 && r.btn <= r.vh && r.right <= r.vw + 1, JSON.stringify(r));
+    await pg.screenshot({ path: OUT + `/ride_card_${W}x${H}.png` });
+    if (W === 320) {   // the goal card itself still fits with Fly home
+      await ctx.close(); ({ ctx, pg } = await fresh(b, W, H)); await toGoal(pg); await pg.waitForTimeout(900);
+      r = await pg.evaluate(() => { const c = document.querySelector('#goalCover .card'), f = $('flyBtn').getBoundingClientRect(); return { sh: c.scrollHeight, ch: c.clientHeight, bottom: f.bottom, vh: innerHeight }; });
+      ok('goal card with Fly home fits 320x568', r.sh <= r.ch + 1 && r.bottom <= r.vh, JSON.stringify(r));
+    }
+    await ctx.close();
+  }
+  await b.close();
+})();

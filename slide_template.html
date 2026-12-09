@@ -278,6 +278,40 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px s
 @keyframes shine { 0%, 100% { opacity: .2; transform: scale(.7); } 50% { opacity: 1; transform: scale(1.1); } }
 .sparkle { animation: shine 1.6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
 #confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 7; }
+/* ---------- alien moves: each alien's own little dance, picked by its name (moveOf). Only between words, never while sounding out ---------- */
+.mv { transform-box: fill-box; transform-origin: 50% 100%; }
+.go .mv0 { animation: mv-hop .5s ease-in-out 2; }
+.go .mv1 { animation: mv-wig .45s ease-in-out 2; }
+.go .mv2 { animation: mv-spin .9s ease-in-out; transform-origin: 50% 55%; }
+.go .mv3 { animation: mv-squash .45s ease-in-out 2; }
+.go .mv4 { animation: mv-side .5s ease-in-out 2; }
+.go .mv5 { animation: mv-flip .8s ease-in-out; transform-origin: 50% 50%; }
+.go .mv6 { animation: mv-bob .6s ease-in-out 2; }
+@keyframes mv-hop { 50% { transform: translateY(-30%); } }
+@keyframes mv-wig { 25% { transform: rotate(14deg); } 75% { transform: rotate(-14deg); } }
+@keyframes mv-spin { to { transform: rotate(360deg); } }
+@keyframes mv-squash { 30% { transform: scale(1.16, .78); } 65% { transform: scale(.9, 1.14); } }
+@keyframes mv-side { 25% { transform: translateX(-18%); } 75% { transform: translateX(18%); } }
+@keyframes mv-flip { 50% { transform: scaleX(-1); } }
+@keyframes mv-bob { 30% { transform: translateY(-12%) rotate(-8deg); } 70% { transform: translateY(-12%) rotate(8deg); } }
+/* the collection button hops once when a new alien joins (on the arrow tap, between words) */
+.tbtn.mine.joined .mine-ic { animation: mv-hop .45s ease-in-out 2; }
+/* ---------- ride home (after the goal re-read) and the golden trade by beam: always dark, like space ---------- */
+.ride { position: fixed; inset: 0; z-index: 7; background: radial-gradient(ellipse at 50% 45%, #1b2550 0%, #0b1030 55%, #050816 100%); color: #e8ecff;
+  display: grid; grid-template-rows: minmax(0, 1fr) auto; overflow: hidden; }
+.ride-svg { width: 100%; height: 100%; display: block; min-height: 0; }
+.ride-skip { position: absolute; right: 14px; bottom: max(12px, env(safe-area-inset-bottom)); width: 48px; height: 48px; border-radius: 24px; border: 2px solid #ffffff40;
+  background: #ffffff18; color: #fff; font-size: 1.3rem; display: grid; place-items: center; cursor: pointer; }
+.ride-card { box-sizing: border-box; margin: 0 auto max(14px, env(safe-area-inset-bottom)); width: min(720px, calc(100% - 24px)); background: var(--card); color: var(--ink); border-radius: 22px;
+  padding: 14px 18px 16px; display: grid; gap: 10px; justify-items: center; text-align: center; animation: rise .45s ease-out; }
+.ride-card h2 { margin: 0; font-size: clamp(1.3rem, 3.6vh, 1.9rem); }
+.ride-row { display: flex; flex-wrap: wrap; gap: 6px 10px; justify-content: center; }
+.ride-mini { display: grid; justify-items: center; font-family: var(--f-word); font-size: .95rem; }
+.ride-mini svg { width: 46px; height: 50px; }
+.ride-next { margin: 0; color: var(--soft); font-size: .95rem; }
+.btn.quiet { background: none; border-color: transparent; color: var(--soft); text-decoration: underline; }
+@media (max-height: 480px) { .ride-card { padding: 8px 14px 10px; gap: 6px; } .ride-mini svg { width: 34px; height: 37px; } .ride-row { display: none; } }
+@media (prefers-reduced-motion: reduce) { .go .mv, .tbtn.mine.joined .mine-ic, .ride-card { animation: none; } }
 
 .stage {
   position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center;
@@ -876,11 +910,30 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px s
     <div class="wordlist reread" id="goalWords"></div>
     <div class="rr-count" id="goalCount2" aria-live="polite"></div>
     <div class="done-row">
-      <button class="btn" type="button" id="moreBtn">10 more</button>
-      <button class="btn" type="button" id="nextLessonBtn">Next lesson</button>
-      <button class="btn primary" type="button" id="newGoalBtn">New goal</button>
+      <button class="btn" type="button" id="flyBtn"><span aria-hidden="true">🚀</span> Fly home</button>
     </div>
   </div>
+</div>
+<!-- the end of the day: today's aliens dance, the ship takes them home, then a calm card. Any tap skips to the card -->
+<div class="ride" id="rideCover" hidden role="dialog" aria-modal="true" aria-label="Flying home">
+  <svg class="ride-svg" id="rideSvg" viewBox="0 0 800 500" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg>
+  <button class="ride-skip" type="button" id="rideSkip" aria-label="Skip">⏭</button>
+  <div class="ride-card" id="rideCard" hidden>
+    <h2 id="rideTitle"></h2>
+    <div class="ride-row" id="rideRow"></div>
+    <div class="done-row">
+      <button class="btn primary" type="button" id="newGoalBtn">All done</button>
+      <button class="btn" type="button" id="planetBtn"><span aria-hidden="true">🪐</span> My planet</button>
+      <button class="btn" type="button" id="nextLessonBtn">Next lesson</button>
+      <button class="btn quiet" type="button" id="moreBtn">10 more</button>
+    </div>
+    <p class="ride-next" id="rideNext"></p>
+  </div>
+</div>
+<!-- the golden trade: the ship beams the 10 up and a golden alien down -->
+<div class="ride" id="beamCover" hidden role="dialog" aria-modal="true" aria-label="Making a golden alien">
+  <svg class="ride-svg" id="beamSvg" viewBox="0 0 800 500" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg>
+  <button class="ride-skip" type="button" id="beamSkip" aria-label="Skip">⏭</button>
 </div>
 <div class="cover full" id="mineCover" hidden>
   <div class="card collection scr">
@@ -998,6 +1051,7 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px s
 //   word lists for grown-ups: any lesson in any order
 //   lasting progress: words read, aliens collected, golden aliens
 //   collection screen and the golden trade
+//   alien moves, the ride home, and the golden trade by beam
 //   solar system
 //   moving progress to another device (and back, as a backup)
 //   backup reminder
@@ -1901,7 +1955,7 @@ function win() {
 function award(delay) {
   if (scored) return false;
   scored = true; current.counted = true; score++;
-  read.push({ w: current.w, made: current.made, tricky: trickySet.has(current.w) });
+  read.push({ w: current.w, made: current.made, tricky: trickySet.has(current.w), trick: !!current.trick });
   if (!passRead.some(r => r.w === current.w)) passRead.push({ w: current.w, made: current.made });
   recordWord(current);
   updateGoal();
@@ -2274,7 +2328,7 @@ function celebrateGoal() {
   $('goalMsg').textContent = 'You reached your goal!';
   const last = read.slice(-(score % 10 || 10));
   $('goalPrompt').textContent = last.length === 1 ? 'Re-read then click the last word' : `Re-read then click each of the last ${last.length} words`;
-  setupReread($('goalWords'), $('goalCount2'), [$('moreBtn'), $('newGoalBtn')], last);
+  setupReread($('goalWords'), $('goalCount2'), [$('flyBtn')], last);   // re-read first, then fly home
   $('goalCover').hidden = false;
 }
 // Re-read the words just read: read one aloud, tap it (it fills and gets a check). Press and hold to hear it
@@ -2320,8 +2374,8 @@ function setupReread(box, countEl, buttons, list) {
   box.oncontextmenu = e => e.preventDefault();
   update();
 }
-$('moreBtn').addEventListener('click', () => { goal += 10; updateGoal(); saveSession(); $('goalCover').hidden = true; nextWord(); });
-$('newGoalBtn').addEventListener('click', () => { $('goalCover').hidden = true; openStart(); });
+$('moreBtn').addEventListener('click', () => { goal += 10; updateGoal(); saveSession(); closeRide(); nextWord(); });
+$('newGoalBtn').addEventListener('click', () => { closeRide(); openStart(); });   // All done: the Ready card, for next time
 // the next lesson in the same order: the Ready card shows it, with a new goal for today
 function nextLessonOf(lv, un) { const T = trackLessons(trackOf(lv)), i = T.findIndex(x => x.level === lv && x.unit === un); return i >= 0 && i + 1 < T.length ? T[i + 1] : null; }
 function setLesson(lv, un) {
@@ -2331,7 +2385,7 @@ function setLesson(lv, un) {
 }
 $('nextLessonBtn').addEventListener('click', () => {
   const n = nextLessonOf(S.level, S.unit); if (!n) return;
-  setLesson(n.level, n.unit); $('goalCover').hidden = true; openStart();
+  setLesson(n.level, n.unit); closeRide(); openStart();
 });
 
 // silent confetti, drawn on a canvas
@@ -2365,9 +2419,10 @@ function confetti(n) {
 function hash(s) { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
 function showCreature(w) {
   const f = $('creature');
-  f.innerHTML = creatureSvg(w) + `<figcaption>${w}</figcaption>`;
-  f.hidden = false;
+  f.innerHTML = dancingSvg(w) + `<figcaption>${w}</figcaption>`;
+  f.hidden = false; f.classList.remove('go');
   f.style.animation = 'none'; void f.offsetWidth; f.style.animation = '';
+  clearTimeout(showCreature.t); showCreature.t = setTimeout(() => { if (!f.hidden) dance(f); }, 600);   // its own move, once, after it hops in
 }
 function creatureSvg(w, golden) {
   const h = hash(w), hue = h % 360, eyes = 1 + (h >> 4) % 3, tall = (h >> 6) % 2, ant = golden ? 0 : (h >> 7) % 3;
@@ -2808,6 +2863,7 @@ function saveProgress() {
 function recordWord(c) {
   mine.words++;
   if (c.made) { mine.made++; mine.earned = { ...mine.earned, [c.w]: (mine.earned[c.w] || 0) + 1 }; }
+  if (c.made) { const b = $('mineBtn'); b.classList.remove('joined'); void b.offsetWidth; b.classList.add('joined'); }   // one hop, on the arrow tap
   else if (c.trick) mine.trick++;
   else mine.real++;
   saveProgress();
@@ -2826,7 +2882,7 @@ function pileHtml(name, count, golden) {
   const sel = picked[name] || 0;
   return `<button type="button" class="pile${sel ? ' picked' : ''}" data-name="${name}"${golden ? ' disabled' : ''}>
     ${count > 1 ? `<span class="ct">×${count}</span>` : ''}${sel ? `<span class="sel">${sel}</span>` : ''}
-    ${creatureSvg(name, golden)}<span class="nm">${name}</span></button>`;
+    ${dancingSvg(name, golden)}<span class="nm">${name}</span></button>`;
 }
 function renderMine() {
   $('stTotal').textContent = P.words; $('stReal').textContent = P.real; $('stMade').textContent = P.made; $('stTrick').textContent = P.trick;
@@ -2867,8 +2923,8 @@ document.addEventListener('keydown', e => {
 $('tradeBtn').addEventListener('click', () => { picking = true; picked = {}; renderMine(); });
 $('tradeCancel').addEventListener('click', () => { picking = false; picked = {}; renderMine(); });
 $('alienGrid').addEventListener('click', e => {
-  if (!picking) return;
   const b = e.target.closest('.pile'); if (!b) return;
+  if (!picking) { dance(b); return; }   // not trading: a tap makes it do its move
   const name = b.dataset.name, have = P.aliens[name] || 0, sel = picked[name] || 0;
   if (sel < have && pickedCount() < 10) picked[name] = sel + 1;   // tap again to pick another from the same pile
   else delete picked[name];                                        // tap a full pile to put them back
@@ -2885,11 +2941,120 @@ $('tradeGo').addEventListener('click', () => {
   mine.spent = s;
   const g = goldenName();
   mine.golden = [...mine.golden, g];
+  const ten = Object.entries(picked).flatMap(([n, k]) => Array(k).fill(n));
   picking = false; picked = {};
-  saveProgress(); renderMine();
-  confetti(200);
+  saveProgress(); renderMine();   // saved first: skipping or closing the scene can't lose the trade
+  beamTrade(ten, g, () => confetti(200));
   $('mineCover').scrollTop = 0; $('mineCover').querySelector('.card').scrollTop = 0;
 });
+
+// ---------- alien moves, the ride home, and the golden trade by beam ----------
+// Every alien has its own little dance, picked by its name like its colour and eyes (moveOf). It plays only between words:
+// after a made-up word is read, when she taps an alien in her collection, and on the way home. Nothing here runs while
+// she is sounding out, any tap skips a scene, and with reduced motion every scene shows its end straight away.
+function moveOf(w) { return (hash(w) >>> 9) % 7; }
+function dancingSvg(w, golden) { return creatureSvg(w, golden).replace(/(<svg[^>]*>)([\s\S]*)(<\/svg>)/, (m, a, b, c) => `${a}<g class="mv mv${moveOf(w)}">${b}</g>${c}`); }
+const stillMotion = () => !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+function dance(el) { if (!el || stillMotion()) return; el.classList.remove('go'); void el.getBoundingClientRect(); el.classList.add('go'); }
+// scene helpers: a creature standing with its feet at (0, 0), s wide; stars; easing
+function standing(w, s, golden, moving) {
+  const svg = moving ? dancingSvg(w, golden) : creatureSvg(w, golden), h = golden ? s * 164 / 120 : s * 130 / 120;
+  return svg.replace('<svg ', `<svg x="${(-s / 2).toFixed(1)}" y="${(-h).toFixed(1)}" width="${s}" height="${h.toFixed(1)}" overflow="visible" `);
+}
+// a phone held upright: look closer at the middle of the scene, so the aliens aren't tiny
+function fitScene(svg) { const tall = svg.clientWidth < svg.clientHeight * .9; svg.setAttribute('viewBox', tall ? '160 40 480 460' : '0 0 800 500'); return tall; }
+function sceneStars(seed) { let o = ''; for (let i = 0; i < 60; i++) { const h = hash(seed + i); o += `<circle cx="${h % 800}" cy="${(h >>> 10) % 500}" r="${1 + (h >>> 20) % 2}" fill="#fff" opacity="${(.3 + ((h >>> 5) % 6) / 10).toFixed(1)}"/>`; } return o; }
+const sEase = t => 1 - Math.pow(1 - t, 3), sSeg = (t, a, b) => Math.max(0, Math.min(1, (t - a) / (b - a))), sLerp = (a, b, p) => a + (b - a) * p;
+const sPop = p => p <= 0 ? 0 : p >= 1 ? 1 : 1 + 2.2 * Math.pow(p - 1, 3) + 1.2 * Math.pow(p - 1, 2);   // grows with a little overshoot
+const BEAM_FILL = '<defs><linearGradient id="beamGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6c8" stop-opacity=".9"/><stop offset="1" stop-color="#fff6c8" stop-opacity=".12"/></linearGradient></defs>';
+// play a scene of END seconds: frame(t) draws time t. A tap anywhere (or ⏭) jumps to the end; then done()
+function playScene(cover, skip, END, frame, done) {
+  cover.hidden = false; skip.hidden = false;
+  let raf = 0, t0 = null, over = false;
+  const finish = () => { if (over) return; over = true; cancelAnimationFrame(raf); frame(END); skip.hidden = true; cover.removeEventListener('click', finish); done(); };
+  cover.addEventListener('click', finish);
+  frame(0);
+  if (stillMotion()) { finish(); return; }
+  raf = requestAnimationFrame(function run(ts) { if (t0 === null) t0 = ts; const t = (ts - t0) / 1000; frame(Math.min(t, END)); if (t < END) raf = requestAnimationFrame(run); else finish(); });
+}
+
+// the ride home: after the goal card's re-read, "Fly home". Today's aliens dance, the ship beams them up and takes them to
+// their planet, then a calm card: all done (the main choice), her planet, the next lesson, or 10 more words.
+function todaysAliens() { return [...new Set(read.filter(r => r && r.made).map(r => r.w))].slice(-8); }
+function rideHome() {
+  $('goalCover').hidden = true; $('rideCard').hidden = true;
+  const names = todaysAliens(), n = names.length, { planets, ships } = spaceCounts(), pi = planets - 1;
+  const todayHeart = read.filter(r => r && r.trick).length;
+  const newShip = ships > 0 && ships > Math.floor((P.trick - todayHeart) / SHIP_EVERY);   // today's heart words earned a new ship
+  $('rideCover').hidden = false; const tall = fitScene($('rideSvg'));
+  const X = i => n === 1 ? 400 : 400 + (i - (n - 1) / 2) * Math.min(100, (tall ? 380 : 600) / (n - 1));
+  const A = i => n === 1 ? 0 : (i - (n - 1) / 2) * Math.min(24, 140 / (n - 1));           // where each lands on the planet, side by side
+  const others = (planetGroups(planets)[pi] || []).filter(it => !names.includes(it.n)).slice(0, 6);
+  $('rideSvg').innerHTML = BEAM_FILL + sceneStars('ride')
+    + `<g id="rd1"><ellipse cx="400" cy="560" rx="560" ry="150" fill="#8e97b8"/><ellipse cx="400" cy="556" rx="540" ry="140" fill="#a7b0cf"/>`
+    + names.map((w, i) => `<g id="rda${i}" transform="translate(${X(i)} 432)"><g class="dz">${standing(w, 84, false, true)}</g></g>`).join('') + '</g>'
+    + `<g id="rd2" opacity="0">${planetBall(pi, 400, 440, 150).replace(/pg(\d+)/g, 'rpg$1')}`
+    + others.map((it, k) => `<g transform="rotate(${[-82, 82, -100, 100, -118, 118][k]} 400 440)"><g transform="translate(400 293)">${standing(it.n, it.g ? 56 : 50, it.g)}</g></g>`).join('')
+    + names.map((w, i) => `<g transform="rotate(${A(i)} 400 440)"><g transform="translate(400 293)"><g id="rdn${i}" transform="scale(0)">${standing(w, 58)}</g></g></g>`).join('') + '</g>'
+    + `<polygon id="rdBeam" points="380,170 420,170 520,440 280,440" fill="url(#beamGrad)" opacity="0"/>`
+    + `<g id="rdShip" transform="translate(400 -80) scale(2.4)">${shipSvg(Math.max(0, ships - 1))}</g>`;
+  const card = () => showRideCard(names, newShip);
+  if (!n) { $('rideCover').hidden = false; $('rideSkip').hidden = true; $('rd1').setAttribute('opacity', 0); $('rd2').setAttribute('opacity', 1); card(); return; }   // no aliens today: just the card
+  names.forEach((w, i) => setTimeout(() => { const g = $('rda' + i); if (g) dance(g.querySelector('.dz')); }, 400 * i));
+  playScene($('rideCover'), $('rideSkip'), 10.8, t => {
+    names.forEach((w, i) => {
+      const q = sEase(sSeg(t, 3.7 + .3 * i, 4.5 + .3 * i)), g = $('rda' + i);
+      g.setAttribute('transform', `translate(${sLerp(X(i), 400, q).toFixed(1)} ${sLerp(432, 200, q).toFixed(1)}) scale(${sLerp(1, .12, q).toFixed(3)})`);
+      g.setAttribute('opacity', q >= 1 ? 0 : 1);
+      $('rdn' + i).setAttribute('transform', `scale(${sPop(sSeg(t, 8.3 + .28 * i, 8.8 + .28 * i)).toFixed(3)})`);
+    });
+    let sx = 400, sy = -80;
+    if (t < 5.7) sy = sLerp(-80, 150, sEase(sSeg(t, 2.4, 3.5)));
+    else if (t < 6.8) { const q = sSeg(t, 5.7, 6.7); sx = sLerp(400, 980, q * q); sy = sLerp(150, 60, q); }
+    else if (t < 9.8) { const q = sEase(sSeg(t, 7, 8)); sx = sLerp(-120, 400, q); sy = sLerp(120, 150, q); }
+    else { const q = sSeg(t, 9.9, 10.8); sx = sLerp(400, 1000, q * q); sy = sLerp(150, 40, q); }
+    $('rdShip').setAttribute('transform', `translate(${sx.toFixed(1)} ${sy.toFixed(1)}) scale(2.4)`);
+    const b = Math.max(sSeg(t, 3.3, 3.6) * (1 - sSeg(t, 5.2, 5.5)), sSeg(t, 8, 8.3) * (1 - sSeg(t, 9.5, 9.8)));
+    $('rdBeam').setAttribute('opacity', (b * .7).toFixed(2));
+    $('rdBeam').setAttribute('points', t < 6 ? '380,170 420,170 520,440 280,440' : '385,170 415,170 470,300 330,300');
+    $('rd1').setAttribute('opacity', (1 - sSeg(t, 6, 6.7)).toFixed(2)); $('rd2').setAttribute('opacity', sSeg(t, 6.6, 7.2).toFixed(2));
+  }, card);
+}
+function showRideCard(names, newShip) {
+  $('rideTitle').textContent = names.length ? `${pl(names.length, 'alien')} flew home!` : `${pl(score, 'word')} today!`;
+  $('rideRow').innerHTML = names.map(w => `<div class="ride-mini">${dancingSvg(w)}<span>${w}</span></div>`).join('')
+    + (newShip ? `<div class="ride-mini"><svg viewBox="-24 -30 48 64" width="46" height="50" aria-label="A new spaceship">${shipSvg(spaceCounts().ships - 1)}</svg><span>🚀 new!</span></div>` : '');
+  const nx = nextLessonOf(S.level, S.unit);
+  $('nextLessonBtn').hidden = !nx;
+  $('rideNext').textContent = nx ? `Next lesson: ${nx.u.name || nx.u.label || ''}` : '';   // for the grown-up: what comes next time
+  $('rideCard').hidden = false;
+  document.querySelectorAll('#rideRow .ride-mini').forEach((m, i) => setTimeout(() => dance(m), 120 * i));
+}
+function closeRide() { $('rideCover').hidden = true; $('goalCover').hidden = true; }
+$('flyBtn').addEventListener('click', rideHome);
+$('planetBtn').addEventListener('click', openSpace);   // the solar system opens over the card; its back arrow returns here
+
+// the golden trade by beam: the ship lifts the 10 she picked and lowers her new golden alien
+function beamTrade(ten, gold, done) {
+  $('beamCover').hidden = false; const tall = fitScene($('beamSvg')), gap = tall ? 44 : 64, size = tall ? 44 : 56;
+  const X = i => 400 + (i - 4.5) * gap;
+  $('beamSvg').innerHTML = BEAM_FILL + sceneStars('beam')
+    + `<ellipse cx="400" cy="560" rx="560" ry="150" fill="#8e97b8"/><ellipse cx="400" cy="556" rx="540" ry="140" fill="#a7b0cf"/>`
+    + ten.map((w, i) => `<g id="bma${i}" transform="translate(${X(i)} 440)">${standing(w, size)}</g>`).join('')
+    + `<polygon id="bmBeam" points="380,170 420,170 720,440 80,440" fill="url(#beamGrad)" opacity="0"/>`
+    + `<g id="bmGold" transform="translate(400 440) scale(0)">${standing(gold, 100, true)}</g>`
+    + `<g id="bmShip" transform="translate(400 -80) scale(2.4)">${shipSvg(0).replace('#e8ecff', '#fff3c4')}</g>`;
+  playScene($('beamCover'), $('beamSkip'), 6.4, t => {
+    const sy = t < 5.2 ? sLerp(-80, 140, sEase(sSeg(t, 0, 1))) : sLerp(140, -90, sSeg(t, 5.2, 6.2) ** 2);
+    $('bmShip').setAttribute('transform', `translate(400 ${sy.toFixed(1)}) scale(2.4)`);
+    $('bmBeam').setAttribute('opacity', (.7 * sSeg(t, .9, 1.2) * (1 - sSeg(t, 4.6, 4.9))).toFixed(2));
+    $('bmBeam').setAttribute('points', t < 3.2 ? '380,170 420,170 720,440 80,440' : '385,170 415,170 480,440 320,440');
+    ten.forEach((w, i) => { const d = Math.abs(i - 4.5), q = sEase(sSeg(t, 1.3 + d * .12, 2.1 + d * .12)), g = $('bma' + i);
+      g.setAttribute('transform', `translate(${sLerp(X(i), 400, q).toFixed(1)} ${sLerp(440, 180, q).toFixed(1)}) scale(${sLerp(1, .1, q).toFixed(3)})`); g.setAttribute('opacity', q >= 1 ? 0 : 1); });
+    const g = sSeg(t, 3.3, 4.3);
+    $('bmGold').setAttribute('transform', `translate(400 ${sLerp(190, 440, sEase(g)).toFixed(1)}) scale(${g <= 0 ? 0 : sLerp(.15, 1, sPop(g)).toFixed(3)})`);
+  }, () => { $('beamCover').hidden = true; done(); });
+}
 
 // ---------- solar system ----------
 // One planet to start, one more for every 10 golden aliens; a spaceship for every 50 heart words.
