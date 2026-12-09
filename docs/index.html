@@ -340,6 +340,8 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px s
 .ride-row { display: flex; flex-wrap: wrap; gap: 6px 10px; justify-content: center; }
 .ride-mini { display: grid; justify-items: center; font-family: var(--f-word); font-size: .95rem; }
 .ride-mini svg { width: 46px; height: 50px; }
+.ride-meter { background: var(--paper); color: var(--ink); }
+.ride-meter .bar { background: var(--groove); }
 .ride-next { margin: 0; color: var(--soft); font-size: .95rem; }
 .btn.quiet { background: none; border-color: transparent; color: var(--soft); text-decoration: underline; }
 @media (max-height: 480px) { .ride-card { padding: 8px 14px 10px; gap: 6px; } .ride-mini svg { width: 34px; height: 37px; } .ride-row { display: none; } }
@@ -954,6 +956,7 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px s
   <div class="ride-card" id="rideCard" hidden>
     <h2 id="rideTitle"></h2>
     <div class="ride-row" id="rideRow"></div>
+    <div class="meter ride-meter" id="rideShip" hidden></div>
     <div class="done-row">
       <button class="btn primary" type="button" id="newGoalBtn">All done</button>
       <button class="btn" type="button" id="planetBtn"><span aria-hidden="true">🪐</span> My planet</button>
@@ -2850,7 +2853,7 @@ function resetBeadKeep() { if (active === null) { spans.forEach(s => { if (!done
 // Totals = the older single shared record (read-only now) + every device's record.
 // All of it lives in the viewer's private store when signed in, mirrored in this browser.
 const DEV_KEY = 'slideRead.device', REC_KEY = 'slideRead.deviceRecord', OTHERS_KEY = 'slideRead.others', PKEY = 'slideRead.progress';
-const blankRec = () => ({ words: 0, real: 0, made: 0, trick: 0, earned: {}, spent: {}, golden: [], updated: 0 });
+const blankRec = () => ({ words: 0, real: 0, made: 0, trick: 0, earned: {}, spent: {}, golden: [], updated: 0, days: {} });   // days: { 'YYYY-M-D': words } for each day she flew home (a star in her sky)
 function readJSON(k, d) { try { const v = JSON.parse(localStorage.getItem(k) || 'null'); return v == null ? d : v; } catch (e) { return d; } }
 function writeJSON(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
 let devId = readJSON(DEV_KEY, null);
@@ -2869,15 +2872,16 @@ function otherRecords() {
   if (base) delete all.base;                  // the old shared record is already counted as base
   return all;
 }
-let P = { words: 0, real: 0, made: 0, trick: 0, aliens: {}, golden: [] };
+let P = { words: 0, real: 0, made: 0, trick: 0, aliens: {}, golden: [], days: {} };
 function recompute() {
-  const t = { words: 0, real: 0, made: 0, trick: 0, aliens: {}, golden: [] };
+  const t = { words: 0, real: 0, made: 0, trick: 0, aliens: {}, golden: [], days: {} };
   const add = (r, earnedKey) => {
     if (!r) return;
     ['words', 'real', 'made', 'trick'].forEach(k => { t[k] += +r[k] || 0; });
     Object.entries(r[earnedKey] || {}).forEach(([n, c]) => { t.aliens[n] = (t.aliens[n] || 0) + (+c || 0); });
     Object.entries(r.spent || {}).forEach(([n, c]) => { t.aliens[n] = (t.aliens[n] || 0) - (+c || 0); });
     (r.golden || []).forEach(g => t.golden.push(g));
+    Object.entries(r.days || {}).forEach(([d, w]) => { t.days[d] = (t.days[d] || 0) + (+w || 0); });
   };
   add(base, 'aliens');
   Object.entries(otherRecords()).forEach(([, r]) => add(r, 'earned'));
@@ -3013,34 +3017,43 @@ function playScene(cover, skip, END, frame, done) {
 
 // the ride home: after the goal card's re-read, "Fly home". Today's aliens dance, the ship beams them up and takes them to
 // their planet, then a calm card: all done (the main choice), her planet, the next lesson, or 10 more words.
+function starPts(r) { let o = ''; for (let i = 0; i < 10; i++) { const a = Math.PI / 5 * i - Math.PI / 2, q = i % 2 ? r * .45 : r; o += `${(q * Math.cos(a)).toFixed(1)},${(q * Math.sin(a)).toFixed(1)} `; } return o.trim(); }
+const dayStar = r => `<polygon points="${starPts(r)}" fill="#f5c447" stroke="#fff3c4" stroke-width="${(r / 8).toFixed(1)}" stroke-linejoin="round"/>`;
+// a finished day (she flew home) is a star in her sky: one per day, however many times she reaches a goal; it never goes away
+function recordDay() { const d = today(), isNew = !(d in P.days); mine.days = { ...mine.days, [d]: Math.max(+mine.days[d] || 0, score) }; saveProgress(); return isNew; }
 function todaysAliens() { return [...new Set(read.filter(r => r && r.made).map(r => r.w))].slice(-8); }
 function rideHome() {
   $('goalCover').hidden = true; $('rideCard').hidden = true;
   const names = todaysAliens(), n = names.length, { planets, ships } = spaceCounts(), pi = planets - 1;
   const todayHeart = read.filter(r => r && r.trick).length;
   const newShip = ships > 0 && ships > Math.floor((P.trick - todayHeart) / SHIP_EVERY);   // today's heart words earned a new ship
+  const newStar = recordDay();
+  const m = n || Math.max(3, Math.min(10, score));   // what the ship carries: today's aliens, or, with none, today's words as little stars
   $('rideCover').hidden = false; const tall = fitScene($('rideSvg'));
-  const X = i => n === 1 ? 400 : 400 + (i - (n - 1) / 2) * Math.min(100, (tall ? 380 : 600) / (n - 1));
+  const X = i => m === 1 ? 400 : 400 + (i - (m - 1) / 2) * Math.min(n ? 100 : 60, (tall ? 380 : 600) / (m - 1));
   const A = i => n === 1 ? 0 : (i - (n - 1) / 2) * Math.min(24, 140 / (n - 1));           // where each lands on the planet, side by side
   const others = (planetGroups(planets)[pi] || []).filter(it => !names.includes(it.n)).slice(0, 6);
   $('rideSvg').innerHTML = BEAM_FILL + sceneStars('ride')
     + `<g id="rd1"><ellipse cx="400" cy="560" rx="560" ry="150" fill="#8e97b8"/><ellipse cx="400" cy="556" rx="540" ry="140" fill="#a7b0cf"/>`
-    + names.map((w, i) => `<g id="rda${i}" transform="translate(${X(i)} 432)"><g class="dz">${standing(w, 84, false, true)}</g></g>`).join('') + '</g>'
+    + (n ? names.map((w, i) => `<g id="rda${i}" transform="translate(${X(i)} 432)"><g class="dz">${standing(w, 84, false, true)}</g></g>`)
+         : Array.from({ length: m }, (_, i) => `<g id="rda${i}" transform="translate(${X(i)} 432)"><g transform="translate(0 -${30 + (i % 2) * 16})">${dayStar(14)}</g></g>`)).join('') + '</g>'
     + `<g id="rd2" opacity="0">${planetBall(pi, 400, 440, 150).replace(/pg(\d+)/g, 'rpg$1')}`
     + others.map((it, k) => `<g transform="rotate(${[-82, 82, -100, 100, -118, 118][k]} 400 440)"><g transform="translate(400 293)">${standing(it.n, it.g ? 56 : 50, it.g)}</g></g>`).join('')
     + names.map((w, i) => `<g transform="rotate(${A(i)} 400 440)"><g transform="translate(400 293)"><g id="rdn${i}" transform="scale(0)">${standing(w, 58)}</g></g></g>`).join('') + '</g>'
+    + `<g id="rdStar" transform="translate(${tall ? 520 : 600} 90) scale(0)">${dayStar(30)}</g>`
     + `<polygon id="rdBeam" points="380,170 420,170 520,440 280,440" fill="url(#beamGrad)" opacity="0"/>`
     + `<g id="rdShip" transform="translate(400 -80) scale(2.4)">${shipSvg(Math.max(0, ships - 1))}</g>`;
-  const card = () => showRideCard(names, newShip);
-  if (!n) { $('rideCover').hidden = false; $('rideSkip').hidden = true; $('rd1').setAttribute('opacity', 0); $('rd2').setAttribute('opacity', 1); card(); return; }   // no aliens today: just the card
+  const card = () => showRideCard(names, newShip, newStar, todayHeart);
   names.forEach((w, i) => setTimeout(() => { const g = $('rda' + i); if (g) dance(g.querySelector('.dz')); }, 400 * i));
   playScene($('rideCover'), $('rideSkip'), 10.8, t => {
-    names.forEach((w, i) => {
-      const q = sEase(sSeg(t, 3.7 + .3 * i, 4.5 + .3 * i)), g = $('rda' + i);
+    for (let i = 0; i < m; i++) {
+      const q = sEase(sSeg(t, 3.7 + (n ? .3 : .15) * i, 4.5 + (n ? .3 : .15) * i)), g = $('rda' + i);
       g.setAttribute('transform', `translate(${sLerp(X(i), 400, q).toFixed(1)} ${sLerp(432, 200, q).toFixed(1)}) scale(${sLerp(1, .12, q).toFixed(3)})`);
       g.setAttribute('opacity', q >= 1 ? 0 : 1);
-      $('rdn' + i).setAttribute('transform', `scale(${sPop(sSeg(t, 8.3 + .28 * i, 8.8 + .28 * i)).toFixed(3)})`);
-    });
+      if (n) $('rdn' + i).setAttribute('transform', `scale(${sPop(sSeg(t, 8.3 + .28 * i, 8.8 + .28 * i)).toFixed(3)})`);
+    }
+    const st = $('rdStar'), sp = sPop(sSeg(t, 9.2, 9.8)), sxy = st.getAttribute('transform').match(/translate\(([\d.]+) ([\d.]+)\)/);
+    st.setAttribute('transform', `translate(${sxy[1]} ${sxy[2]}) scale(${sp.toFixed(3)})`);   // today's star lights up in her sky
     let sx = 400, sy = -80;
     if (t < 5.7) sy = sLerp(-80, 150, sEase(sSeg(t, 2.4, 3.5)));
     else if (t < 6.8) { const q = sSeg(t, 5.7, 6.7); sx = sLerp(400, 980, q * q); sy = sLerp(150, 60, q); }
@@ -3048,15 +3061,21 @@ function rideHome() {
     else { const q = sSeg(t, 9.9, 10.8); sx = sLerp(400, 1000, q * q); sy = sLerp(150, 40, q); }
     $('rdShip').setAttribute('transform', `translate(${sx.toFixed(1)} ${sy.toFixed(1)}) scale(2.4)`);
     const b = Math.max(sSeg(t, 3.3, 3.6) * (1 - sSeg(t, 5.2, 5.5)), sSeg(t, 8, 8.3) * (1 - sSeg(t, 9.5, 9.8)));
-    $('rdBeam').setAttribute('opacity', (b * .7).toFixed(2));
+    $('rdBeam').setAttribute('opacity', (b * (n || t < 6 ? .7 : 0)).toFixed(2));   // with no aliens, nothing is beamed down
     $('rdBeam').setAttribute('points', t < 6 ? '380,170 420,170 520,440 280,440' : '385,170 415,170 470,300 330,300');
     $('rd1').setAttribute('opacity', (1 - sSeg(t, 6, 6.7)).toFixed(2)); $('rd2').setAttribute('opacity', sSeg(t, 6.6, 7.2).toFixed(2));
   }, card);
 }
-function showRideCard(names, newShip) {
+function showRideCard(names, newShip, newStar, todayHeart) {
   $('rideTitle').textContent = names.length ? `${pl(names.length, 'alien')} flew home!` : `${pl(score, 'word')} today!`;
   $('rideRow').innerHTML = names.map(w => `<div class="ride-mini">${dancingSvg(w)}<span>${w}</span></div>`).join('')
+    + (newStar ? `<div class="ride-mini"><svg viewBox="-24 -24 48 48" width="46" height="50" aria-label="A new star">${dayStar(20)}</svg><span>new star!</span></div>` : '')
     + (newShip ? `<div class="ride-mini"><svg viewBox="-24 -30 48 64" width="46" height="50" aria-label="A new spaceship">${shipSvg(spaceCounts().ships - 1)}</svg><span>🚀 new!</span></div>` : '');
+  // heart words fill the spaceship meter (a new ship every SHIP_EVERY heart words): shown when today had some
+  const toShip = P.trick % SHIP_EVERY;
+  $('rideShip').hidden = !todayHeart;
+  $('rideShip').innerHTML = `<span class="ic" aria-hidden="true">🚀</span><span class="bar"><i style="width:${(100 * toShip / SHIP_EVERY).toFixed(0)}%"></i></span><span>${toShip} / ${SHIP_EVERY}</span>`;
+  $('rideShip').title = `${SHIP_EVERY - toShip} more heart words for a new spaceship`;
   const nx = nextLessonOf(S.level, S.unit);
   $('nextLessonBtn').hidden = !nx;
   $('rideNext').textContent = nx ? `Next lesson: ${nx.u.name || nx.u.label || ''}` : '';   // for the grown-up: what comes next time
@@ -3148,6 +3167,11 @@ function shipSvg(i) {
     <path d="M-8 6 L-16 20 L-8 16Z M8 6 L16 20 L8 16Z" fill="${fin}" stroke="#1d2740" stroke-width="2" stroke-linejoin="round"/>
     <path class="flame" d="M-5 17 L0 30 L5 17Z" fill="#ffb02e"/></g>`;
 }
+function skyStars() {
+  return Object.entries(P.days).map(([d, w]) => { const hh = hash('day' + d), a = (hh % 3600) / 10 * Math.PI / 180, rr = 455 + (hh >>> 12) % 40;
+    const x = SPV.w / 2 + Math.cos(a) * rr * SPV.sx, y = SPV.h / 2 + Math.sin(a) * rr * SPV.sy;
+    return `<g class="daystar" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})">${dayStar(10 + Math.min(10, w / 5))}</g>`; }).join('');
+}
 function stars() {
   let s = '', seed = 7;
   const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -3167,6 +3191,7 @@ function renderSpace() {
   let h = stars();
   land = null;
   if (spaceView === null) {
+    h += skyStars();   // a star for each day she flew home, round the edge of the sky
     // the whole system: sun in the middle, planets on their orbits, ships on the outside
     const pr = Math.max(28, Math.min(105, 330 / (planets + 1.6))), size = Math.max(18, pr * 0.6), sunR = 66;
     const inner = sunR * 1.6 + pr + size + 24, outer = 490 - pr - size * 1.7,   // the outer planet's aliens stay on screen
@@ -3208,6 +3233,7 @@ function renderSpace() {
   $('spaceMeters').innerHTML = spaceView === null
     ? `<div class="meter" title="${toPlanet} more golden alien${toPlanet === 1 ? '' : 's'} for a new planet"><span class="ic" aria-hidden="true">🪐</span><span class="bar"><i style="width:${100 * (P.golden.length % PLANET_EVERY) / PLANET_EVERY}%"></i></span>${P.golden.length % PLANET_EVERY}/${PLANET_EVERY}</div>`
     + `<div class="meter" title="${toShip} more heart words for a new spaceship"><span class="ic" aria-hidden="true">🚀</span><span class="bar"><i style="width:${100 * (P.trick % SHIP_EVERY) / SHIP_EVERY}%"></i></span>${P.trick % SHIP_EVERY}/${SHIP_EVERY}</div>`
+    + (Object.keys(P.days).length ? `<div class="meter" title="${pl(Object.keys(P.days).length, 'day')} flying home: a star for each"><span class="ic" aria-hidden="true">⭐</span>${Object.keys(P.days).length}</div>` : '')
     : '';
   $('spaceCover').classList.toggle('landed', spaceView !== null);
   if (land) {   // start with the first aliens in view (her golden ones come first); a short row just sits in the middle
@@ -3310,7 +3336,8 @@ function cleanRec(x) {
   if (!x || typeof x !== 'object') return null;
   const n = v => Math.max(0, Math.floor(+v || 0)), map = m => { const o = {}; if (m && typeof m === 'object') Object.entries(m).forEach(([k, v]) => { if (/^[a-z]{1,20}$/i.test(k) && n(v)) o[k] = n(v); }); return o; };
   return { words: n(x.words), real: n(x.real), made: n(x.made), trick: n(x.trick), earned: map(x.earned), spent: map(x.spent),
-    golden: Array.isArray(x.golden) ? x.golden.filter(g => typeof g === 'string' && /^[a-z]{1,20}$/i.test(g)) : [], updated: n(x.updated) };
+    golden: Array.isArray(x.golden) ? x.golden.filter(g => typeof g === 'string' && /^[a-z]{1,20}$/i.test(g)) : [], updated: n(x.updated),
+    days: (() => { const o = {}; if (x.days && typeof x.days === 'object') Object.entries(x.days).forEach(([d, v]) => { if (/^\d{4}-\d{1,2}-\d{1,2}$/.test(d) && n(v)) o[d] = n(v); }); return o; })() };
 }
 // what the link would add here: records that are new or newer than what this device has
 function incoming(p) {

@@ -4,11 +4,11 @@
 const { chromium } = require('playwright');
 const { ok, HTTP, OUT } = require('./qa_helpers');
 const URL = HTTP + process.cwd() + '/slide-and-read.html';
-async function fresh(b, W, H, opts = {}) {
+async function fresh(b, W, H, opts = {}, q = '?lesson=u-5.8&goal=10') {
   const ctx = await b.newContext({ viewport: { width: W, height: H }, ...opts }), pg = await ctx.newPage();
   pg.on('pageerror', e => console.log('PAGEERR', e.message));
   await pg.addInitScript(() => { if (!sessionStorage.getItem('x')) { localStorage.clear(); localStorage.setItem('slideRead.welcomed', '1'); sessionStorage.setItem('x', 1); } });
-  await pg.goto(URL + '?lesson=u-5.8&goal=10'); await pg.waitForTimeout(400);   // a review lesson: plenty of words, made-up ones too
+  await pg.goto(URL + q); await pg.waitForTimeout(400);   // default: a review lesson, plenty of words, made-up ones too
   await pg.click('#startBtn');
   try { await pg.waitForSelector('#warmSkip', { state: 'visible', timeout: 1500 }); await pg.click('#warmSkip'); } catch (e) {}
   return { ctx, pg };
@@ -17,7 +17,7 @@ async function fresh(b, W, H, opts = {}) {
 async function toGoal(pg) {
   return pg.evaluate(async () => {
     let made = null;
-    for (let i = 0; i < 10; i++) {
+    for (let i = 0; i < goal; i++) {
       win(); await new Promise(r => setTimeout(r, 20));
       if (current.made && !made) made = { w: current.w, mv: !!document.querySelector('#creature .mv'), joinedBefore: $('mineBtn').classList.contains('joined') };
       const wasMade = current.made; $('nextBtn').click();
@@ -77,6 +77,41 @@ async function toGoal(pg) {
   await pg.click('#nextLessonBtn'); await pg.waitForTimeout(150);
   r = await pg.evaluate(() => ({ l: S.level + '-' + S.unit, ready: !$('startCover').hidden, ride: !$('rideCover').hidden }));
   ok('Next lesson: the following lesson, on the Ready card', r.l !== before && r.ready && !r.ride, JSON.stringify(r));
+  await ctx.close();
+  // no made-up words (the first By phoneme lesson): the ship still flies, carrying today's words up as stars; a star for the day
+  ({ ctx, pg } = await fresh(b, 390, 844, {}, '?lesson=u-5&goal=5'));
+  await toGoal(pg); await pg.evaluate(() => document.querySelectorAll('#goalWords .tile').forEach(t => t.click()));
+  ok('no made-up words today', await pg.evaluate(() => todaysAliens().length === 0 && score === 5));
+  await pg.click('#flyBtn'); await pg.waitForTimeout(4000);
+  r = await pg.evaluate(() => ({ skip: !$('rideSkip').hidden, card: !$('rideCard').hidden, carried: document.querySelectorAll('#rd1 polygon').length, days: Object.keys(mine.days) }));
+  ok('no aliens: the ship still flies, carrying stars', r.skip && !r.card && r.carried >= 3 && r.days.length === 1, JSON.stringify(r));
+  await pg.screenshot({ path: OUT + '/ride_stars_390x844.png' });
+  await pg.waitForTimeout(7500);
+  r = await pg.evaluate(() => ({ card: !$('rideCard').hidden, title: $('rideTitle').textContent, star: /new star/.test($('rideRow').textContent), sc: $('rdStar').getAttribute('transform') }));
+  ok('then the card: words today and a new star', r.card && r.title === '5 words today!' && r.star && /scale\(1(\.000)?\)/.test(r.sc), JSON.stringify(r));
+  await pg.screenshot({ path: OUT + '/ride_stars_card_390x844.png' });
+  await pg.click('#planetBtn'); await pg.waitForTimeout(300);
+  r = await pg.evaluate(() => ({ stars: document.querySelectorAll('#spaceSvg .daystar').length, meter: $('spaceMeters').textContent.includes('⭐1') }));
+  ok('her solar system shows the star for today', r.stars === 1 && r.meter, JSON.stringify(r));
+  await pg.click('#spaceBack'); await pg.waitForTimeout(100);
+  await pg.evaluate(() => { closeRide(); score = 10; rideHome(); });   // as if she read 10 more and flew home again
+  await pg.waitForTimeout(200); await pg.click('#rideSkip'); await pg.waitForTimeout(300);
+  r = await pg.evaluate(() => ({ days: Object.values(mine.days), star: /new star/.test($('rideRow').textContent), saved: JSON.parse(localStorage.getItem('slideRead.deviceRecord')).days }));
+  ok('a second goal the same day: still one star (its words updated), no second new star', r.days.length === 1 && r.days[0] >= 10 && !r.star && Object.keys(r.saved).length === 1, JSON.stringify(r));
+  await ctx.close();
+  // a heart-word lesson: the card shows the spaceship meter
+  ({ ctx, pg } = await fresh(b, 1180, 820, {}, '?lesson=h-1&goal=5'));
+  const hl = await pg.evaluate(() => S.level + '-' + S.unit);
+  await toGoal(pg); await pg.evaluate(() => document.querySelectorAll('#goalWords .tile').forEach(t => t.click()));
+  await pg.click('#flyBtn'); await pg.waitForTimeout(200); await pg.click('#rideSkip'); await pg.waitForTimeout(300);
+  r = await pg.evaluate(() => ({ lvl: S.level, meter: !$('rideShip').hidden, txt: $('rideShip').textContent, heart: read.filter(x => x.trick).length }));
+  ok('heart words: the card shows the spaceship meter', r.lvl === 'h' && r.heart > 0 && r.meter && r.txt.includes(r.heart + ' / 50'), JSON.stringify(r) + ' ' + hl);
+  await pg.screenshot({ path: OUT + '/ride_hearts_card_1180x820.png' });
+  await ctx.close();
+  // an older saved record without days still loads, and a progress link carries the days
+  ({ ctx, pg } = await fresh(b, 390, 844));
+  r = await pg.evaluate(() => { const c = cleanRec({ words: 3, days: { '2026-12-1': 12, 'bad': 4, '2026-12-2': 0 } }), old = cleanRec({ words: 3 }); return { c: c.days, old: old.days }; });
+  ok('saved records: days are kept, bad entries dropped, older records get none', JSON.stringify(r.c) === '{"2026-12-1":12}' && JSON.stringify(r.old) === '{}', JSON.stringify(r));
   await ctx.close();
   // reduced motion: no ride, the card at once; the card fits at each size
   for (const [W, H] of [[844, 390], [390, 844], [320, 568], [1180, 820]]) {
