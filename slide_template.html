@@ -351,8 +351,9 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px s
 .dec-strip .dopt.on { border-color: var(--grass); }
 .dec-strip .none { font: 700 .85rem var(--f-ui); color: var(--soft); }
 .row.hol, .row.hol * { min-width: 0; }
-.row.hol .hol-country select { max-width: 100%; }
-.row.hol .hol-country { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.hol-countries { display: flex; flex-wrap: wrap; gap: 4px 14px; }
+.hol-c { display: flex; gap: 6px; align-items: center; min-height: 40px; cursor: pointer; }
+.hol-c input { width: 20px; height: 20px; accent-color: var(--grass); }
 .hol-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr)); gap: 2px 12px; }
 .hol-row { display: flex; gap: 8px; align-items: center; min-height: 44px; cursor: pointer; line-height: 1.2; }
 .hol-row input { width: 22px; height: 22px; flex: none; accent-color: var(--grass); }
@@ -1080,8 +1081,9 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px s
       <div class="xfer-btns"><button class="btn" type="button" id="nowAliens">See the aliens</button><button class="btn" type="button" id="nowDecor">Change decorations</button></div>
       <p class="xfer-note">The collection and decorating wait until a lesson is done. These open them now.</p></div>
     <div class="row hol" id="holLists"><span class="lbl">Holiday decorations</span>
-      <label class="hol-country">Holidays from <select id="holCountry"></select></label>
-      <p class="xfer-note">Every 3 days of reading, the reader picks a decoration for their planet from that month’s 20. That month’s holidays come first. Untick any you don’t want. Holidays with religious roots are off unless you add them.</p>
+      <p class="hol-h">Holidays from (pick any)</p>
+      <div class="hol-countries" id="holCountries"></div>
+      <p class="xfer-note">Every 3 stars (a star for each goal finished), the reader picks a decoration for their planet from that month’s 20. That month’s holidays come first. Untick any you don’t want. Holidays with religious roots are off unless you add them.</p>
       <div class="hol-list" id="holOn"></div>
       <h4 class="hol-h">Add more</h4>
       <div class="hol-list" id="holAdd"></div></div></section>
@@ -2416,8 +2418,9 @@ function celebrateGoal() {
 function setupReread(box, countEl, buttons, list) {
   const state = list.map(() => 0);           // 0 not yet, 1 read, 2 heard
   box.innerHTML = list.map((r, i) => `<button type="button" class="tile" data-i="${i}" aria-pressed="false">`
-    + (r.made ? creatureSvg(r.w) : '') + `<span>${r.w}</span>` + (r.tricky ? '<span class="tk" aria-hidden="true">🤔</span>' : '') + '</button>').join('');
+    + (r.made ? dancingSvg(r.w) : '') + `<span>${r.w}</span>` + (r.tricky ? '<span class="tk" aria-hidden="true">🤔</span>' : '') + '</button>').join('');
   let finished = false;
+  const danced = new Set();   // an alien does its move the first time she checks its word off, not on every re-tap
   const update = () => {
     const n = state.filter(Boolean).length, all = n === list.length;
     countEl.textContent = all ? `✓ All ${list.length}!` : `✓ ${n} / ${list.length}`;
@@ -2449,6 +2452,7 @@ function setupReread(box, countEl, buttons, list) {
     if (held) { held = false; return; }       // that press was a hold-to-hear
     const i = +t.dataset.i;
     state[i] = state[i] ? 0 : 1; paint(i); update();
+    if (state[i] === 1 && list[i].made && !danced.has(i)) { danced.add(i); dance(t); }
   };
   box.oncontextmenu = e => e.preventDefault();
   update();
@@ -2896,7 +2900,7 @@ function resetBeadKeep() { if (active === null) { spans.forEach(s => { if (!done
 // Totals = the older single shared record (read-only now) + every device's record.
 // All of it lives in the viewer's private store when signed in, mirrored in this browser.
 const DEV_KEY = 'slideRead.device', REC_KEY = 'slideRead.deviceRecord', OTHERS_KEY = 'slideRead.others', PKEY = 'slideRead.progress';
-const blankRec = () => ({ words: 0, real: 0, made: 0, trick: 0, earned: {}, spent: {}, golden: [], updated: 0, days: {}, decor: [] });   // decor: the planet decorations picked on this device. days: { 'YYYY-M-D': words } for each day she flew home (a star in her sky)
+const blankRec = () => ({ words: 0, real: 0, made: 0, trick: 0, earned: {}, spent: {}, golden: [], updated: 0, days: {}, decor: [], goals: {} });   // goals: { 'YYYY-M-D': goals finished that day }: a star for each   // decor: the planet decorations picked on this device. days: { 'YYYY-M-D': words } for each day she flew home (a star in her sky)
 function readJSON(k, d) { try { const v = JSON.parse(localStorage.getItem(k) || 'null'); return v == null ? d : v; } catch (e) { return d; } }
 function writeJSON(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
 let devId = readJSON(DEV_KEY, null);
@@ -2915,9 +2919,9 @@ function otherRecords() {
   if (base) delete all.base;                  // the old shared record is already counted as base
   return all;
 }
-let P = { words: 0, real: 0, made: 0, trick: 0, aliens: {}, golden: [], days: {}, decor: [], picks: 0 };
+let P = { words: 0, real: 0, made: 0, trick: 0, aliens: {}, golden: [], days: {}, decor: [], picks: 0, goals: {} };
 function recompute() {
-  const t = { words: 0, real: 0, made: 0, trick: 0, aliens: {}, golden: [], days: {}, decor: [], picks: 0 };
+  const t = { words: 0, real: 0, made: 0, trick: 0, aliens: {}, golden: [], days: {}, decor: [], picks: 0, goals: {} };
   const add = (r, earnedKey) => {
     if (!r) return;
     ['words', 'real', 'made', 'trick'].forEach(k => { t[k] += +r[k] || 0; });
@@ -2925,6 +2929,7 @@ function recompute() {
     Object.entries(r.spent || {}).forEach(([n, c]) => { t.aliens[n] = (t.aliens[n] || 0) - (+c || 0); });
     (r.golden || []).forEach(g => t.golden.push(g));
     Object.entries(r.days || {}).forEach(([d, w]) => { t.days[d] = (t.days[d] || 0) + (+w || 0); });
+    Object.entries(r.goals || {}).forEach(([d, g]) => { t.goals[d] = (t.goals[d] || 0) + (+g || 0); });
     if (Array.isArray(r.decor)) r.decor.forEach(id => { t.picks++; if (typeof id === 'string' && !t.decor.includes(id)) t.decor.push(id); });   // every pick counts; the same one picked on two devices is owned once
   };
   add(base, 'aliens');
@@ -3069,8 +3074,15 @@ function playScene(cover, skip, END, frame, done) {
 // their planet, then a calm card: all done (the main choice), her planet, the next lesson, or 10 more words.
 function starPts(r) { let o = ''; for (let i = 0; i < 10; i++) { const a = Math.PI / 5 * i - Math.PI / 2, q = i % 2 ? r * .45 : r; o += `${(q * Math.cos(a)).toFixed(1)},${(q * Math.sin(a)).toFixed(1)} `; } return o.trim(); }
 const dayStar = r => `<polygon points="${starPts(r)}" fill="#f5c447" stroke="#fff3c4" stroke-width="${(r / 8).toFixed(1)}" stroke-linejoin="round"/>`;
-// a finished day (she flew home) is a star in her sky: one per day, however many times she reaches a goal; it never goes away
-function recordDay() { const d = today(), isNew = !(d in P.days); mine.days = { ...mine.days, [d]: Math.max(+mine.days[d] || 0, score) }; saveProgress(); return isNew; }
+// each goal she finishes (she flew home) is a star in her sky; it never goes away
+// a star for each goal she finishes (each Fly home). Days saved before goals were counted give one star each.
+function recordDay() {
+  const d = today(), g = { ...(mine.goals || {}) };
+  g[d] = (+g[d] || (d in (mine.days || {}) ? 1 : 0)) + 1;   // flew home earlier today, before goals were counted: that one counts too
+  mine.goals = g; mine.days = { ...mine.days, [d]: Math.max(+mine.days[d] || 0, score) }; saveProgress(); return true;
+}
+// stars per day: goals finished, or 1 for a day saved before goals were counted
+function starsByDay() { const o = {}; Object.keys(P.days).forEach(d => { o[d] = 1; }); Object.entries(P.goals).forEach(([d, g]) => { if (g > 0) o[d] = Math.max(o[d] || 0, g); }); return o; }
 function sinceRide() { return read.slice(flown); }   // the words read since she last flew home today
 function todaysAliens() { return [...new Set(sinceRide().filter(r => r && r.made).map(r => r.w))].slice(-8); }
 function rideHome() {
@@ -3227,7 +3239,7 @@ function shipSvg(i) {
     <path class="flame" d="M-5 17 L0 30 L5 17Z" fill="#ffb02e"/></g>`;
 }
 function skyStars() {
-  return Object.entries(P.days).map(([d, w]) => { const hh = hash('day' + d), a = (hh % 3600) / 10 * Math.PI / 180, rr = 455 + (hh >>> 12) % 40;
+  return Object.entries(starsByDay()).flatMap(([d, c]) => Array.from({ length: Math.min(c, 12) }, (_, i) => [d, P.days[d] || 10, i])).map(([d, w, i]) => { const hh = hash('day' + d + (i ? '#' + i : '')), a = (hh % 3600) / 10 * Math.PI / 180, rr = 455 + (hh >>> 12) % 40;
     const x = SPV.w / 2 + Math.cos(a) * rr * SPV.sx, y = SPV.h / 2 + Math.sin(a) * rr * SPV.sy;
     return `<g class="daystar" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})">${dayStar(5 + Math.min(4, w / 15))}</g>`; }).join('');
 }
@@ -3250,7 +3262,7 @@ function renderSpace() {
   let h = stars();
   land = null;
   if (spaceView === null) {
-    h += skyStars();   // a star for each day she flew home, round the edge of the sky
+    h += skyStars();   // a star for each goal she finished, round the edge of the sky
     // the whole system: sun in the middle, planets on their orbits, ships on the outside
     const pr = Math.max(28, Math.min(105, 330 / (planets + 1.6))), size = Math.max(18, pr * 0.6), sunR = 66;
     const inner = sunR * 1.6 + pr + size + 24, outer = 490 - pr - size * 1.7,   // the outer planet's aliens stay on screen
@@ -3295,8 +3307,8 @@ function renderSpace() {
   $('spaceMeters').innerHTML = spaceView === null
     ? `<div class="meter" title="${toPlanet} more golden alien${toPlanet === 1 ? '' : 's'} for a new planet"><span class="ic" aria-hidden="true">🪐</span><span class="bar"><i style="width:${100 * (P.golden.length % PLANET_EVERY) / PLANET_EVERY}%"></i></span>${P.golden.length % PLANET_EVERY}/${PLANET_EVERY}</div>`
     + `<div class="meter" title="${toShip} more heart words for a new spaceship"><span class="ic" aria-hidden="true">🚀</span><span class="bar"><i style="width:${100 * (P.trick % SHIP_EVERY) / SHIP_EVERY}%"></i></span>${P.trick % SHIP_EVERY}/${SHIP_EVERY}</div>`
-    + (Object.keys(P.days).length ? `<div class="meter" title="${pl(Object.keys(P.days).length, 'day')} flying home: a star for each"><span class="ic" aria-hidden="true">⭐</span>${Object.keys(P.days).length}</div>` : '')
-    + (Object.keys(P.days).length ? `<div class="meter" title="${DECOR_EVERY - starCount() % DECOR_EVERY} more star${DECOR_EVERY - starCount() % DECOR_EVERY === 1 ? '' : 's'} for a new decoration"><span class="ic" aria-hidden="true">🎁</span><span class="bar"><i style="width:${(100 * (starCount() % DECOR_EVERY) / DECOR_EVERY).toFixed(0)}%"></i></span>${starCount() % DECOR_EVERY}/${DECOR_EVERY}</div>` : '')
+    + (starCount() ? `<div class="meter" title="${pl(starCount(), 'star')}: one for each goal finished"><span class="ic" aria-hidden="true">⭐</span>${starCount()}</div>` : '')
+    + (starCount() ? `<div class="meter" title="${DECOR_EVERY - starCount() % DECOR_EVERY} more star${DECOR_EVERY - starCount() % DECOR_EVERY === 1 ? '' : 's'} for a new decoration"><span class="ic" aria-hidden="true">🎁</span><span class="bar"><i style="width:${(100 * (starCount() % DECOR_EVERY) / DECOR_EVERY).toFixed(0)}%"></i></span>${starCount() % DECOR_EVERY}/${DECOR_EVERY}</div>` : '')
     : '';
   $('spaceCover').classList.toggle('landed', spaceView !== null);
   if (land) {   // start with the first aliens in view (her golden ones come first); a short row just sits in the middle
@@ -3376,7 +3388,7 @@ $('spaceSvg').addEventListener('click', e => {
 });
 
 // ---------- planet decorations ----------
-// Every 3 stars (days she flew home) she picks one decoration for her first planet from this month's 20: that month's
+// Every 3 stars (goals she finished) she picks one decoration for her first planet from this month's 20: that month's
 // holidays first, then the season, party things and everyday things. Which she owns lives in each device's record
 // (decor: the ids picked there), so picks travel with progress links; where they stand (5 spots) and the grown-up's
 // holiday choices stay on this device (slideRead.planet). Ids never change once released: 'h:<holiday>' or '<month>:<drawing>'.
@@ -3530,9 +3542,9 @@ const PL_KEY = 'slideRead.planet';
 const PL = (() => { const v = readJSON(PL_KEY, {}), o = v && typeof v === 'object' ? v : {};
   const spots = Array.from({ length: DSPOTS }, (_, i) => Array.isArray(o.spots) && typeof o.spots[i] === 'string' ? o.spots[i] : null);
   const ids = a => Array.isArray(a) ? a.filter(x => typeof x === 'string') : [];
-  return { spots, country: COUNTRIES.some(c => c[0] === o.country) ? o.country : 'mix', dropped: ids(o.dropped), added: ids(o.added) }; })();
+  return { spots, countries: Array.isArray(o.countries) ? o.countries.filter(c => COUNTRIES.some(k => k[0] === c)) : ['mix'], dropped: ids(o.dropped), added: ids(o.added) }; })();
 function savePlanet() { writeJSON(PL_KEY, PL); }
-const holDefault = h => !h.rel && (h.c === '*' || h.c.split(' ').includes(PL.country));
+const holDefault = h => !h.rel && (h.c === '*' || h.c.split(' ').some(c => PL.countries.includes(c)));   // any of the countries the grown-up ticked
 const holOn = h => holDefault(h) ? !PL.dropped.includes(h.id) : PL.added.includes(h.id);
 const dWords = k => k.replace(/[A-Z]/g, c => ' ' + c.toLowerCase());
 // this month's 20
@@ -3549,7 +3561,7 @@ function decorOf(id) {
   return MONTHS[+m] && ART[k] ? { id, k, a: MONTHS[+m][1], b: MONTHS[+m][2], name: dWords(k) } : null;
 }
 const decorSvg = d => `<svg viewBox="0 0 100 100" aria-hidden="true">${ART[d.k](d.a, d.b)}</svg>`;
-const starCount = () => Object.keys(P.days).length;
+const starCount = () => Object.values(starsByDay()).reduce((a, b) => a + b, 0);
 const picksLeft = () => Math.max(0, Math.floor(starCount() / DECOR_EVERY) - P.picks);
 const ownedDecor = () => P.decor.filter(decorOf);
 // a lesson is under way once she has read a word since she last flew home; a grown-up can open things anyway
@@ -3622,14 +3634,15 @@ function pickSpot(k) { spotSel = spotSel === k ? null : k; const s = land ? land
 
 // grown-ups: which holidays, and opening the collection or the planet mid-lesson
 function renderHolidays() {
-  $('holCountry').value = PL.country;
+  $('holCountries').querySelectorAll('input').forEach(i => { i.checked = PL.countries.includes(i.value); });
   const row = h => `<label class="hol-row"><input type="checkbox" data-id="${h.id}"${holOn(h) ? ' checked' : ''}><svg viewBox="0 0 100 100" aria-hidden="true">${ART[h.k](h.a, h.b)}</svg><span>${h.name}<small>${MONTHS[h.m][0]}${h.moves ? ' (the date moves)' : ''}${h.rel ? ', religious' : ''}</small></span></label>`;
   $('holOn').innerHTML = HOL.filter(holDefault).map(row).join('');
   $('holAdd').innerHTML = HOL.filter(h => !holDefault(h)).sort((x, y) => (x.rel ? 1 : 0) - (y.rel ? 1 : 0) || x.m - y.m).map(row).join('');
 }
-$('holCountry').innerHTML = COUNTRIES.map(([v, n]) => `<option value="${v}">${n}</option>`).join('');
-$('holCountry').addEventListener('change', e => { PL.country = e.target.value; PL.dropped = []; savePlanet(); renderHolidays(); });
+$('holCountries').innerHTML = COUNTRIES.map(([v, n]) => `<label class="hol-c"><input type="checkbox" value="${v}"> ${n}</label>`).join('');
+$('holCountries').addEventListener('change', e => { const v = e.target.value; PL.countries = PL.countries.filter(c => c !== v).concat(e.target.checked ? [v] : []); savePlanet(); renderHolidays(); });
 $('holLists').addEventListener('change', e => {
+  if (e.target.closest('#holCountries')) return;
   const id = e.target.dataset && e.target.dataset.id, h = id && HOL.find(x => x.id === id); if (!h) return;
   const list = holDefault(h) ? 'dropped' : 'added', want = holDefault(h) ? !e.target.checked : e.target.checked;
   PL[list] = PL[list].filter(x => x !== id).concat(want ? [id] : []); savePlanet();
@@ -3666,6 +3679,7 @@ function cleanRec(x) {
   return { words: n(x.words), real: n(x.real), made: n(x.made), trick: n(x.trick), earned: map(x.earned), spent: map(x.spent),
     golden: Array.isArray(x.golden) ? x.golden.filter(g => typeof g === 'string' && /^[a-z]{1,20}$/i.test(g)) : [], updated: n(x.updated),
     days: (() => { const o = {}; if (x.days && typeof x.days === 'object') Object.entries(x.days).forEach(([d, v]) => { if (/^\d{4}-\d{1,2}-\d{1,2}$/.test(d) && n(v)) o[d] = n(v); }); return o; })(),
+    goals: (() => { const o = {}; if (x.goals && typeof x.goals === 'object') Object.entries(x.goals).forEach(([d, v]) => { if (/^\d{4}-\d{1,2}-\d{1,2}$/.test(d) && n(v)) o[d] = Math.min(n(v), 100); }); return o; })(),
     decor: Array.isArray(x.decor) ? x.decor.filter(d => typeof d === 'string' && /^(h|\d{1,2}):[a-z]{1,20}$/i.test(d)).slice(0, 2000) : [] };
 }
 // what the link would add here: records that are new or newer than what this device has

@@ -35,7 +35,10 @@ async function toGoal(pg) {
   ok('the collection button hops when a new alien joins (on the arrow tap)', made && !made.joinedBefore && made.joined, JSON.stringify(made));
   let r = await pg.evaluate(() => ({ goal: !$('goalCover').hidden, fly: !$('flyBtn').disabled, old: ['moreBtn', 'nextLessonBtn', 'newGoalBtn'].some(id => $('goalCover').contains($(id))) }));
   ok('goal card: Fly home waits for the re-read, and is the only choice', r.goal && !r.fly && !r.old, JSON.stringify(r));
-  await pg.evaluate(() => document.querySelectorAll('#goalWords .tile').forEach(t => t.click()));
+  r = await pg.evaluate(() => { const t = [...document.querySelectorAll('#goalWords .tile')].find(x => x.querySelector('.mv')); if (!t) return null;
+    t.click(); const first = t.classList.contains('go'); t.classList.remove('go'); t.click(); t.click(); return { first, again: t.classList.contains('go'), on: t.getAttribute('aria-pressed') }; });
+  ok('re-read: checking off an alien word makes it dance, once only', r && r.first && !r.again && r.on === 'true', JSON.stringify(r));
+  await pg.evaluate(() => document.querySelectorAll('#goalWords .tile:not([aria-pressed="true"])').forEach(t => t.click()));
   ok('after the re-read, Fly home is ready', await pg.evaluate(() => !$('flyBtn').disabled && $('flyBtn').classList.contains('primary')));
   await pg.click('#flyBtn'); await pg.waitForTimeout(4000);
   r = await pg.evaluate(() => ({ ride: !$('rideCover').hidden, card: !$('rideCard').hidden, goal: !$('goalCover').hidden, names: [...new Set(read.filter(x => x.made).map(x => x.w))], beam: +$('rdBeam').getAttribute('opacity') }));
@@ -104,8 +107,11 @@ async function toGoal(pg) {
   await pg.click('#spaceBack'); await pg.waitForTimeout(100);
   await pg.evaluate(() => { closeRide(); score = 10; rideHome(); });   // as if she read 10 more and flew home again
   await pg.waitForTimeout(200); await pg.click('#rideSkip'); await pg.waitForTimeout(300);
-  r = await pg.evaluate(() => ({ days: Object.values(mine.days), star: /new star/.test($('rideRow').textContent), saved: JSON.parse(localStorage.getItem('slideRead.deviceRecord')).days }));
-  ok('a second goal the same day: still one star (its words updated), no second new star', r.days.length === 1 && r.days[0] >= 10 && !r.star && Object.keys(r.saved).length === 1, JSON.stringify(r));
+  r = await pg.evaluate(() => ({ days: Object.values(mine.days), star: /new star/.test($('rideRow').textContent), saved: JSON.parse(localStorage.getItem('slideRead.deviceRecord')).goals, count: starCount() }));
+  ok('a second goal the same day: a second star', r.days.length === 1 && r.days[0] >= 10 && r.star && Object.values(r.saved)[0] === 2 && r.count === 2, JSON.stringify(r));
+  await pg.click('#rideSkip').catch(() => {}); await pg.click('#planetBtn'); await pg.waitForTimeout(300);
+  ok('her sky shows both stars', await pg.evaluate(() => document.querySelectorAll('#spaceSvg .daystar').length === 2 && $('spaceMeters').textContent.includes('⭐2')));
+  await pg.click('#spaceBack'); await pg.waitForTimeout(100);
   await ctx.close();
   // a heart-word lesson: the card shows the spaceship meter
   ({ ctx, pg } = await fresh(b, 1180, 820, {}, '?lesson=h-1&goal=5'));
@@ -120,6 +126,8 @@ async function toGoal(pg) {
   ({ ctx, pg } = await fresh(b, 390, 844));
   r = await pg.evaluate(() => { const c = cleanRec({ words: 3, days: { '2026-12-1': 12, 'bad': 4, '2026-12-2': 0 } }), old = cleanRec({ words: 3 }); return { c: c.days, old: old.days }; });
   ok('saved records: days are kept, bad entries dropped, older records get none', JSON.stringify(r.c) === '{"2026-12-1":12}' && JSON.stringify(r.old) === '{}', JSON.stringify(r));
+  r = await pg.evaluate(() => { const c = cleanRec({ words: 3, goals: { '2026-12-1': 2, x: 3 } }); mine.days = { '2026-11-1': 20 }; mine.goals = { '2026-12-1': 2 }; saveProgress(); return { g: c.goals, n: starCount() }; });
+  ok('stars: goals kept; a day saved before goals were counted is 1 star', JSON.stringify(r.g) === '{"2026-12-1":2}' && r.n === 3, JSON.stringify(r));
   await ctx.close();
   // reduced motion: no ride, the card at once; the card fits at each size
   for (const [W, H] of [[844, 390], [390, 844], [320, 568], [1180, 820]]) {

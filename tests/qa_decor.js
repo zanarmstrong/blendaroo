@@ -90,14 +90,14 @@ const twoOldDays = () => { mine.days = { '2026-1-1': 20, '2026-1-2': 20 }; saveP
   // holidays: a country, untick one, add a religious one
   ({ ctx, pg } = await fresh(b, 1180, 820));
   await pg.click('#gearBtn'); await pg.waitForTimeout(150);
-  r = await pg.evaluate(() => ({ country: $('holCountry').value, on: [...document.querySelectorAll('#holOn input')].map(i => i.dataset.id), rel: [...document.querySelectorAll('#holAdd input')].filter(i => i.checked).length }));
+  r = await pg.evaluate(() => ({ country: [...document.querySelectorAll('#holCountries input:checked')].map(i => i.value).join(), on: [...document.querySelectorAll('#holOn input')].map(i => i.dataset.id), rel: [...document.querySelectorAll('#holAdd input')].filter(i => i.checked).length }));
   ok('default: a mix of secular holidays from around the world, none with religious roots', r.country === 'mix' && r.on.includes('lunar') && r.on.includes('nowruz') && !r.on.includes('christmas') && r.rel === 0, JSON.stringify(r));
-  await pg.selectOption('#holCountry', 'SE'); await pg.waitForTimeout(100);
+  await pg.uncheck('#holCountries input[value="mix"]'); await pg.check('#holCountries input[value="SE"]'); await pg.check('#holCountries input[value="US"]'); await pg.waitForTimeout(100);
   r = await pg.evaluate(() => [...document.querySelectorAll('#holOn input')].map(i => i.dataset.id));
-  ok('Sweden: Lucia, Semla Day, Waffle Day and Midsummer', ['lucia', 'semla', 'waffle', 'midsummer', 'valborg'].every(x => r.includes(x)), JSON.stringify(r));
+  ok('two countries: Sweden (Lucia, Semla Day, Waffle Day...) and the US together, the world mix gone', ['lucia', 'semla', 'waffle', 'midsummer', 'valborg', 'july4', 'piday'].every(x => r.includes(x)) && !r.includes('nowruz'), JSON.stringify(r));
   await pg.uncheck('#holOn input[data-id="lucia"]'); await pg.check('#holAdd input[data-id="christmas"]');
   r = await pg.evaluate(() => ({ saved: JSON.parse(localStorage.getItem('slideRead.planet')), dec: decorChoices(11).filter(d => d.hol).map(d => d.id), n: decorChoices(11).length, feb: decorChoices(1).filter(d => d.hol).map(d => d.id) }));
-  ok('dropping and adding: saved, and December follows', r.saved.country === 'SE' && r.saved.dropped.includes('lucia') && r.saved.added.includes('christmas') && r.dec.includes('h:christmas') && !r.dec.includes('h:lucia') && r.n === 20 && r.feb.includes('h:semla'), JSON.stringify(r));
+  ok('dropping and adding: saved, and December follows', r.saved.countries.join() === 'SE,US' && r.saved.dropped.includes('lucia') && r.saved.added.includes('christmas') && r.dec.includes('h:christmas') && !r.dec.includes('h:lucia') && r.n === 20 && r.feb.includes('h:semla'), JSON.stringify(r));
   await pg.evaluate(() => document.querySelector('#holLists').scrollIntoView()); await pg.screenshot({ path: OUT + '/decor_settings_1180x820.png' });
   r = await pg.evaluate(() => [...Array(12).keys()].map(m => decorChoices(m).length).join());
   ok('every month has 20', r === '20,20,20,20,20,20,20,20,20,20,20,20', r);
