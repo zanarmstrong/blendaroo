@@ -346,6 +346,53 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px s
 .btn.quiet { background: none; border-color: transparent; color: var(--soft); text-decoration: underline; }
 @media (max-height: 480px) { .ride-card { padding: 8px 14px 10px; gap: 6px; } .ride-mini svg { width: 34px; height: 37px; } .ride-row { display: none; } }
 @media (prefers-reduced-motion: reduce) { .go .mv, .tbtn.mine.joined .mine-ic, .ride-card { animation: none; } }
+/* planet decorations: the gift card, decorate mode on her first planet, the collection's "after this lesson" */
+.lock-tip { position: absolute; top: calc(100% - 4px); left: 40px; z-index: 3; background: var(--ink); color: var(--paper); font: 700 .9rem var(--f-ui); padding: 4px 12px; border-radius: 999px; pointer-events: none; white-space: nowrap; }
+.lock-tip[hidden] { display: none; }
+.tbtn.mine.nope { animation: nope .4s; }
+@keyframes nope { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+#giftCover { z-index: 9; }   /* over the ride card and the solar system */
+.card.gift-card { width: min(640px, 100%); gap: 10px; }
+.gift-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; width: 100%; }
+.dopt { aspect-ratio: 1; border-radius: 16px; border: 2px solid var(--groove); background: var(--paper); display: grid; place-items: center; padding: 4px; position: relative; cursor: pointer; color: var(--ink); }
+.dopt svg { width: 82%; height: 82%; }
+.dopt.sel { border-color: var(--gold); background: color-mix(in srgb, var(--gold) 18%, var(--paper)); animation: boing .35s; }
+.dopt.have { opacity: .38; cursor: default; }
+.dopt.hol::before { content: ""; position: absolute; top: 6px; left: 6px; width: 9px; height: 9px; border-radius: 50%; background: var(--gold); }
+@keyframes boing { 50% { transform: scale(1.1); } }
+.gift-name { margin: 0; min-height: 1.5em; color: var(--soft); text-transform: none; }
+@media (max-width: 520px) { .gift-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (max-height: 480px) { .dec-tray { grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; padding: 8px 12px; } .dec-tray h2 { font-size: 1rem; } .dec-strip .dopt { flex-basis: 56px; } }
+@media (max-height: 480px) { .gift-grid { grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 5px; } .card.gift-card { width: min(780px, 100%); } }
+.space-tools { position: absolute; top: max(12px, env(safe-area-inset-top)); right: 12px; display: flex; gap: 8px; }
+.space-tools .btn { min-height: 48px; }
+.space-tools .btn:not(.gold) { background: #ffffff18; border-color: #ffffff40; color: #fff; }
+.space-tools .btn[hidden] { display: none; }
+.space.decorating .space-meters, .space.decorating .space-name { display: none; }
+.space .dspot { fill: #fff; fill-opacity: .08; stroke: #fff; stroke-opacity: .55; stroke-width: 4; stroke-dasharray: 10 9; cursor: pointer; }
+.space .dspot.on { fill-opacity: .28; stroke-opacity: 1; stroke-dasharray: none; }
+.space .decor.pop { animation: plop .5s cubic-bezier(.3, 1.6, .6, 1); transform-box: fill-box; transform-origin: 50% 100%; }
+@keyframes plop { from { transform: scale(0); } to { transform: scale(1); } }
+.dec-tray { position: absolute; left: 50%; transform: translateX(-50%); bottom: max(12px, env(safe-area-inset-bottom)); width: min(720px, calc(100% - 24px)); box-sizing: border-box;
+  background: var(--card); color: var(--ink); border-radius: 22px; padding: 10px 14px 12px; display: grid; gap: 8px; justify-items: center; }
+.dec-tray[hidden] { display: none; }
+.dec-tray h2 { margin: 0; font-size: 1.2rem; }
+.dec-strip { display: flex; gap: 8px; overflow-x: auto; width: 100%; padding: 2px 2px 6px; touch-action: pan-x; }
+.dec-strip:empty { display: none; }
+.dec-strip .dopt { flex: 0 0 64px; }
+.dec-strip .dopt.on { border-color: var(--grass); }
+.dec-strip .none { font: 700 .85rem var(--f-ui); color: var(--soft); }
+.row.hol, .row.hol * { min-width: 0; }
+.hol-countries { display: flex; flex-wrap: wrap; gap: 4px 14px; }
+.hol-c { display: flex; gap: 6px; align-items: center; min-height: 40px; cursor: pointer; }
+.hol-c input { width: 20px; height: 20px; accent-color: var(--grass); }
+.hol-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr)); gap: 2px 12px; }
+.hol-row { display: flex; gap: 8px; align-items: center; min-height: 44px; cursor: pointer; line-height: 1.2; }
+.hol-row input { width: 22px; height: 22px; flex: none; accent-color: var(--grass); }
+.hol-row svg { width: 32px; height: 32px; flex: none; }
+.hol-row small { display: block; color: var(--soft); font-size: .8rem; }
+.hol-h { margin: 6px 0 0; font-size: 1rem; }
+@media (prefers-reduced-motion: reduce) { .space .decor.pop, .dopt.sel, .tbtn.mine.nope { animation: none; } }
 
 .stage {
   position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center;
@@ -735,6 +782,7 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px s
   <header class="top">
     <button class="tbtn" id="gearBtn" type="button" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M19.51 10.32 L21.90 10.60 L21.90 13.40 L19.51 13.68 L18.50 16.13 L19.99 18.02 L18.02 19.99 L16.13 18.50 L13.68 19.51 L13.40 21.90 L10.60 21.90 L10.32 19.51 L7.87 18.50 L5.98 19.99 L4.01 18.02 L5.50 16.13 L4.49 13.68 L2.10 13.40 L2.10 10.60 L4.49 10.32 L5.50 7.87 L4.01 5.98 L5.98 4.01 L7.87 5.50 L10.32 4.49 L10.60 2.10 L13.40 2.10 L13.68 4.49 L16.13 5.50 L18.02 4.01 L19.99 5.98 L18.50 7.87Z"/><circle cx="12" cy="12" r="3.2"/></svg></button>
     <button class="tbtn mine" id="mineBtn" type="button" aria-label="My collection" title="My collection"><span class="mine-ic" id="mineIc"></span></button>
+    <span class="lock-tip" id="lockTip" hidden>after this lesson</span>
     <button class="tbtn unit" id="unitLabel" type="button" aria-label="Choose a lesson"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M12 6.6C9.4 4.6 6.2 4.3 3 5.4v13.2c3.2-1.1 6.4-.8 9 1.2 2.6-2 5.8-2.3 9-1.2V5.4c-3.2-1.1-6.4-.8-9 1.2zM12 6.6v13.2"/></svg></button>
     <div class="score" aria-live="polite"><span id="scoreNum">0 / 20</span></div>
     <div class="goalbar" aria-hidden="true"><i id="goalFill"></i></div>
@@ -958,6 +1006,7 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px s
     <div class="ride-row" id="rideRow"></div>
     <div class="meter ride-meter" id="rideShip" hidden></div>
     <div class="done-row">
+      <button class="btn gold" type="button" id="giftBtn" hidden><span aria-hidden="true">🎁</span> Pick a decoration</button>
       <button class="btn primary" type="button" id="newGoalBtn">All done</button>
       <button class="btn" type="button" id="planetBtn"><span aria-hidden="true">🪐</span> My planet</button>
       <button class="btn" type="button" id="nextLessonBtn">Next lesson</button>
@@ -1006,6 +1055,24 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px s
   <div class="space-name" id="spaceName" aria-live="polite"></div>
   <button class="spin-btn left" type="button" id="spinL" aria-label="Turn the planet" hidden>‹</button>
   <button class="spin-btn right" type="button" id="spinR" aria-label="Turn the planet" hidden>›</button>
+  <div class="space-tools"><button class="btn gold" type="button" id="spaceGift" hidden><span aria-hidden="true">🎁</span> Pick</button><button class="btn" type="button" id="decBtn" hidden><span aria-hidden="true">🎨</span> Decorate</button></div>
+  <div class="dec-tray" id="decTray" hidden>
+    <h2 id="decTitle">Tap a spot</h2>
+    <div class="dec-strip" id="decStrip"></div>
+    <button class="btn primary" type="button" id="decDone">Done</button>
+  </div>
+</div>
+<!-- every 3 stars: 1 decoration from this month's 20 -->
+<div class="cover" id="giftCover" hidden>
+  <div class="card gift-card">
+    <h2>Pick 1 decoration!</h2>
+    <div class="gift-grid" id="giftGrid"></div>
+    <p class="gift-name" id="giftName" aria-live="polite"></p>
+    <div class="done-row">
+      <button class="btn quiet" type="button" id="giftLater">Later</button>
+      <button class="btn primary" type="button" id="giftTake" disabled>This one!</button>
+    </div>
+  </div>
 </div>
 <canvas id="confetti" hidden></canvas>
 
@@ -1042,6 +1109,17 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px s
     <div class="row"><span class="lbl">Progress on another device</span>
       <div class="xfer-btns"><button class="btn" type="button" id="sendBtn">Send to another device</button><button class="btn" type="button" id="addLinkBtn">Add from a link</button></div>
       <p class="xfer-note">Send the link to the other phone or tablet (AirDrop, Messages or email) and open it there. It adds this device’s words and aliens there.</p></div></section>
+    <section class="grp"><h3>Her planet</h3>
+    <div class="row"><span class="lbl">Right now</span>
+      <div class="xfer-btns"><button class="btn" type="button" id="nowAliens">See the aliens</button><button class="btn" type="button" id="nowDecor">Change decorations</button></div>
+      <p class="xfer-note">The collection and decorating wait until a lesson is done. These open them now.</p></div>
+    <div class="row hol" id="holLists"><span class="lbl">Holiday decorations</span>
+      <p class="hol-h">Holidays from (pick any)</p>
+      <div class="hol-countries" id="holCountries"></div>
+      <p class="xfer-note">Every 3 stars (a star for each goal finished), the reader picks a decoration for their planet from that month’s 20. That month’s holidays come first. Untick any you don’t want. Holidays with religious roots are off unless you add them.</p>
+      <div class="hol-list" id="holOn"></div>
+      <h4 class="hol-h">Add more</h4>
+      <div class="hol-list" id="holAdd"></div></div></section>
     <section class="grp"><h3>Your own word lists</h3>
     <div class="row custom" id="customRow"><span class="lbl">Custom lesson lists</span>
       <div class="cl-lists" id="customLists"></div>
@@ -2373,8 +2451,9 @@ function celebrateGoal() {
 function setupReread(box, countEl, buttons, list) {
   const state = list.map(() => 0);           // 0 not yet, 1 read, 2 heard
   box.innerHTML = list.map((r, i) => `<button type="button" class="tile" data-i="${i}" aria-pressed="false">`
-    + (r.made ? creatureSvg(r.w) : '') + `<span>${r.w}</span>` + (r.tricky ? '<span class="tk" aria-hidden="true">🤔</span>' : '') + '</button>').join('');
+    + (r.made ? dancingSvg(r.w) : '') + `<span>${r.w}</span>` + (r.tricky ? '<span class="tk" aria-hidden="true">🤔</span>' : '') + '</button>').join('');
   let finished = false;
+  const danced = new Set();   // an alien does its move the first time she checks its word off, not on every re-tap
   const update = () => {
     const n = state.filter(Boolean).length, all = n === list.length;
     countEl.textContent = all ? `✓ All ${list.length}!` : `✓ ${n} / ${list.length}`;
@@ -2406,6 +2485,7 @@ function setupReread(box, countEl, buttons, list) {
     if (held) { held = false; return; }       // that press was a hold-to-hear
     const i = +t.dataset.i;
     state[i] = state[i] ? 0 : 1; paint(i); update();
+    if (state[i] === 1 && list[i].made && !danced.has(i)) { danced.add(i); dance(t); }
   };
   box.oncontextmenu = e => e.preventDefault();
   update();
@@ -2732,7 +2812,7 @@ function redraw() {
   }
 }
 
-$('gearBtn').addEventListener('click', () => { syncPanel(); updateBackup(); $('sheet').hidden = false; });
+$('gearBtn').addEventListener('click', () => { syncPanel(); updateBackup(); renderHolidays(); $('sheet').hidden = false; });
 $('bdChk').addEventListener('change', e => { draft.bd = e.target.checked; });
 // dark mode: Auto follows the device (or a page that embeds this one); Light/Dark override both, right away
 function applyTheme() {
@@ -2853,7 +2933,7 @@ function resetBeadKeep() { if (active === null) { spans.forEach(s => { if (!done
 // Totals = the older single shared record (read-only now) + every device's record.
 // All of it lives in the viewer's private store when signed in, mirrored in this browser.
 const DEV_KEY = 'slideRead.device', REC_KEY = 'slideRead.deviceRecord', OTHERS_KEY = 'slideRead.others', PKEY = 'slideRead.progress';
-const blankRec = () => ({ words: 0, real: 0, made: 0, trick: 0, earned: {}, spent: {}, golden: [], updated: 0, days: {} });   // days: { 'YYYY-M-D': words } for each day she flew home (a star in her sky)
+const blankRec = () => ({ words: 0, real: 0, made: 0, trick: 0, earned: {}, spent: {}, golden: [], updated: 0, days: {}, decor: [], goals: {} });   // goals: { 'YYYY-M-D': goals finished that day }: a star for each   // decor: the planet decorations picked on this device. days: { 'YYYY-M-D': words } for each day she flew home (a star in her sky)
 function readJSON(k, d) { try { const v = JSON.parse(localStorage.getItem(k) || 'null'); return v == null ? d : v; } catch (e) { return d; } }
 function writeJSON(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
 let devId = readJSON(DEV_KEY, null);
@@ -2872,9 +2952,9 @@ function otherRecords() {
   if (base) delete all.base;                  // the old shared record is already counted as base
   return all;
 }
-let P = { words: 0, real: 0, made: 0, trick: 0, aliens: {}, golden: [], days: {} };
+let P = { words: 0, real: 0, made: 0, trick: 0, aliens: {}, golden: [], days: {}, decor: [], picks: 0, goals: {} };
 function recompute() {
-  const t = { words: 0, real: 0, made: 0, trick: 0, aliens: {}, golden: [], days: {} };
+  const t = { words: 0, real: 0, made: 0, trick: 0, aliens: {}, golden: [], days: {}, decor: [], picks: 0, goals: {} };
   const add = (r, earnedKey) => {
     if (!r) return;
     ['words', 'real', 'made', 'trick'].forEach(k => { t[k] += +r[k] || 0; });
@@ -2882,6 +2962,8 @@ function recompute() {
     Object.entries(r.spent || {}).forEach(([n, c]) => { t.aliens[n] = (t.aliens[n] || 0) - (+c || 0); });
     (r.golden || []).forEach(g => t.golden.push(g));
     Object.entries(r.days || {}).forEach(([d, w]) => { t.days[d] = (t.days[d] || 0) + (+w || 0); });
+    Object.entries(r.goals || {}).forEach(([d, g]) => { t.goals[d] = (t.goals[d] || 0) + (+g || 0); });
+    if (Array.isArray(r.decor)) r.decor.forEach(id => { t.picks++; if (typeof id === 'string' && !t.decor.includes(id)) t.decor.push(id); });   // every pick counts; the same one picked on two devices is owned once
   };
   add(base, 'aliens');
   Object.entries(otherRecords()).forEach(([, r]) => add(r, 'earned'));
@@ -2898,6 +2980,7 @@ function saveProgress() {
   if (typeof updateBackup === 'function') updateBackup();
 }
 function recordWord(c) {
+  grownUp = false;   // a grown-up's "open it now" lasts until the next word
   mine.words++;
   if (c.made) { mine.made++; mine.earned = { ...mine.earned, [c.w]: (mine.earned[c.w] || 0) + 1 }; }
   if (c.made) { const b = $('mineBtn'); b.classList.remove('joined'); void b.offsetWidth; b.classList.add('joined'); }   // one hop, on the arrow tap
@@ -2940,7 +3023,12 @@ function renderMine() {
   $('tradeCancel').hidden = !picking; $('tradeGo').hidden = !picking; $('tradeGo').disabled = n !== 10;
 }
 function openMine() { picking = false; picked = {}; renderMine(); $('mineCover').hidden = false; $('mineCover').querySelector('.card').scrollTop = 0; }
-$('mineBtn').addEventListener('click', openMine);
+// during a lesson the collection waits (a wiggle and "after this lesson"); a grown-up can open it from Settings
+$('mineBtn').addEventListener('click', () => {
+  if (!inLesson()) { openMine(); return; }
+  const b = $('mineBtn'), t = $('lockTip'); b.classList.remove('nope'); void b.offsetWidth; b.classList.add('nope');
+  t.hidden = false; clearTimeout(t._t); t._t = setTimeout(() => { t.hidden = true; }, 2200);
+});
 // ---------- screens (Settings, collection, lesson chooser, word lists...): one way out ----------
 // the ✕ in the title bar, Escape, or a tap outside the card (on a computer; on a phone the screen fills it)
 const SCREEN_CLOSE = {
@@ -3019,8 +3107,15 @@ function playScene(cover, skip, END, frame, done) {
 // their planet, then a calm card: all done (the main choice), her planet, the next lesson, or 10 more words.
 function starPts(r) { let o = ''; for (let i = 0; i < 10; i++) { const a = Math.PI / 5 * i - Math.PI / 2, q = i % 2 ? r * .45 : r; o += `${(q * Math.cos(a)).toFixed(1)},${(q * Math.sin(a)).toFixed(1)} `; } return o.trim(); }
 const dayStar = r => `<polygon points="${starPts(r)}" fill="#f5c447" stroke="#fff3c4" stroke-width="${(r / 8).toFixed(1)}" stroke-linejoin="round"/>`;
-// a finished day (she flew home) is a star in her sky: one per day, however many times she reaches a goal; it never goes away
-function recordDay() { const d = today(), isNew = !(d in P.days); mine.days = { ...mine.days, [d]: Math.max(+mine.days[d] || 0, score) }; saveProgress(); return isNew; }
+// each goal she finishes (she flew home) is a star in her sky; it never goes away
+// a star for each goal she finishes (each Fly home). Days saved before goals were counted give one star each.
+function recordDay() {
+  const d = today(), g = { ...(mine.goals || {}) };
+  g[d] = (+g[d] || (d in (mine.days || {}) ? 1 : 0)) + 1;   // flew home earlier today, before goals were counted: that one counts too
+  mine.goals = g; mine.days = { ...mine.days, [d]: Math.max(+mine.days[d] || 0, score) }; saveProgress(); return true;
+}
+// stars per day: goals finished, or 1 for a day saved before goals were counted
+function starsByDay() { const o = {}; Object.keys(P.days).forEach(d => { o[d] = 1; }); Object.entries(P.goals).forEach(([d, g]) => { if (g > 0) o[d] = Math.max(o[d] || 0, g); }); return o; }
 function sinceRide() { return read.slice(flown); }   // the words read since she last flew home today
 function todaysAliens() { return [...new Set(sinceRide().filter(r => r && r.made).map(r => r.w))].slice(-8); }
 function rideHome() {
@@ -3087,6 +3182,7 @@ function showRideCard(names, newShip, newStar, todayHeart) {
   const nx = nextLessonOf(S.level, S.unit);
   $('nextLessonBtn').hidden = !nx;
   $('rideNext').textContent = nx ? `Next lesson: ${nx.u.name || nx.u.label || ''}` : '';   // for the grown-up: what comes next time
+  updateGiftBtn();   // every 3 stars: pick a decoration
   $('rideCard').hidden = false;
   document.querySelectorAll('#rideRow .ride-mini').forEach((m, i) => setTimeout(() => dance(m), 120 * i));
 }
@@ -3176,7 +3272,7 @@ function shipSvg(i) {
     <path class="flame" d="M-5 17 L0 30 L5 17Z" fill="#ffb02e"/></g>`;
 }
 function skyStars() {
-  return Object.entries(P.days).map(([d, w]) => { const hh = hash('day' + d), a = (hh % 3600) / 10 * Math.PI / 180, rr = 455 + (hh >>> 12) % 40;
+  return Object.entries(starsByDay()).flatMap(([d, c]) => Array.from({ length: Math.min(c, 12) }, (_, i) => [d, P.days[d] || 10, i])).map(([d, w, i]) => { const hh = hash('day' + d + (i ? '#' + i : '')), a = (hh % 3600) / 10 * Math.PI / 180, rr = 455 + (hh >>> 12) % 40;
     const x = SPV.w / 2 + Math.cos(a) * rr * SPV.sx, y = SPV.h / 2 + Math.sin(a) * rr * SPV.sy;
     return `<g class="daystar" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})">${dayStar(5 + Math.min(4, w / 15))}</g>`; }).join('');
 }
@@ -3199,7 +3295,7 @@ function renderSpace() {
   let h = stars();
   land = null;
   if (spaceView === null) {
-    h += skyStars();   // a star for each day she flew home, round the edge of the sky
+    h += skyStars();   // a star for each goal she finished, round the edge of the sky
     // the whole system: sun in the middle, planets on their orbits, ships on the outside
     const pr = Math.max(28, Math.min(105, 330 / (planets + 1.6))), size = Math.max(18, pr * 0.6), sunR = 66;
     const inner = sunR * 1.6 + pr + size + 24, outer = 490 - pr - size * 1.7,   // the outer planet's aliens stay on screen
@@ -3212,8 +3308,10 @@ function renderSpace() {
     for (let i = 0; i < Math.min(ships, 24); i++) h += `<g class="ship" data-i="${i}" data-n="${Math.min(ships, 24)}">${shipSvg(i)}</g>`;
   } else {
     // landed: a big planet whose top is the ground, aliens standing along it, big enough to tap
-    const items = groups[spaceView], n = items.length, tall = SPV.h > SPV.w * 1.2, size = tall ? 200 : 165, spacing = size * 1.2;
-    const R = Math.max(SPV.w * 0.95, 1400, n * spacing / (2 * Math.PI)), top = SPV.h * (tall ? 0.7 : 0.64);
+    // her first planet: her decorations stand in the row among the aliens; decorating shows just the 5 spots, raised above the tray
+    const aliens = groups[spaceView], items = spaceView === 0 ? decorRow(aliens) : aliens, n = items.length, tall = SPV.h > SPV.w * 1.2;
+    const size = decorating && spaceView === 0 ? Math.min(tall ? 200 : 165, SPV.w * 0.8 / (DSPOTS * 1.2)) : tall ? 200 : 165, spacing = size * 1.2;
+    const R = Math.max(SPV.w * 0.95, 1400, n * spacing / (2 * Math.PI)), top = SPV.h * (decorating && spaceView === 0 ? (tall ? 0.55 : 0.58) : tall ? 0.7 : 0.64);
     const step = spacing / R * 180 / Math.PI, full = n * step >= 360 - step;
     const span = (n - 1) * step;
     land = { pcx: cx, pcy: top + R, R, step, n, spin: 0, full, min: -span / 2, max: span / 2 };
@@ -3228,10 +3326,11 @@ function renderSpace() {
     }
     items.forEach((it, j) => {
       const a = full ? j * step : (j - (n - 1) / 2) * step;
-      h += `<g transform="rotate(${a.toFixed(2)} ${cx} ${top + R})">${alienAt(it, cx, top + 6, size)}</g>`;
+      h += `<g transform="rotate(${a.toFixed(2)} ${cx} ${top + R})">${it.spot !== undefined ? decorAt(it, cx, top, size) : alienAt(it, cx, top + 6, size)}</g>`;
     });
+    freshDecor = null;
     h += `</g>`;
-    if (!n) h += `<text x="${cx}" y="${top - 120}" text-anchor="middle" font-size="40" fill="#cfd6ff">Read made-up words to bring aliens here</text>`;
+    if (!aliens.length && !decorating) h += `<text x="${cx}" y="${top - (n ? 300 : 120)}" text-anchor="middle" font-size="40" fill="#cfd6ff">Read made-up words to bring aliens here</text>`;
   }
   svg.innerHTML = h;
   const wide = land && (land.full || land.max - land.min > (SPV.w * 0.8) / land.R * 180 / Math.PI);
@@ -3241,7 +3340,8 @@ function renderSpace() {
   $('spaceMeters').innerHTML = spaceView === null
     ? `<div class="meter" title="${toPlanet} more golden alien${toPlanet === 1 ? '' : 's'} for a new planet"><span class="ic" aria-hidden="true">🪐</span><span class="bar"><i style="width:${100 * (P.golden.length % PLANET_EVERY) / PLANET_EVERY}%"></i></span>${P.golden.length % PLANET_EVERY}/${PLANET_EVERY}</div>`
     + `<div class="meter" title="${toShip} more heart words for a new spaceship"><span class="ic" aria-hidden="true">🚀</span><span class="bar"><i style="width:${100 * (P.trick % SHIP_EVERY) / SHIP_EVERY}%"></i></span>${P.trick % SHIP_EVERY}/${SHIP_EVERY}</div>`
-    + (Object.keys(P.days).length ? `<div class="meter" title="${pl(Object.keys(P.days).length, 'day')} flying home: a star for each"><span class="ic" aria-hidden="true">⭐</span>${Object.keys(P.days).length}</div>` : '')
+    + (starCount() ? `<div class="meter" title="${pl(starCount(), 'star')}: one for each goal finished"><span class="ic" aria-hidden="true">⭐</span>${starCount()}</div>` : '')
+    + (starCount() ? `<div class="meter" title="${DECOR_EVERY - starCount() % DECOR_EVERY} more star${DECOR_EVERY - starCount() % DECOR_EVERY === 1 ? '' : 's'} for a new decoration"><span class="ic" aria-hidden="true">🎁</span><span class="bar"><i style="width:${(100 * (starCount() % DECOR_EVERY) / DECOR_EVERY).toFixed(0)}%"></i></span>${starCount() % DECOR_EVERY}/${DECOR_EVERY}</div>` : '')
     : '';
   $('spaceCover').classList.toggle('landed', spaceView !== null);
   if (land) {   // start with the first aliens in view (her golden ones come first); a short row just sits in the middle
@@ -3249,6 +3349,7 @@ function renderSpace() {
     setSpin(land.full ? view / 2 - land.step / 2 : wide ? Math.min(land.max, land.min + view / 2 - land.step / 2) : 0);
   }
   placeSpace(performance.now());
+  showDecorUi();
 }
 function setSpin(deg) {
   if (!land) return;
@@ -3275,10 +3376,11 @@ function placeSpace(t) {
 }
 addEventListener('resize', () => { if (!$('spaceCover').hidden) { cancelAnimationFrame(spaceRaf); const s = land ? land.spin : 0; renderSpace(); setSpin(s); } });
 function openSpace() { spaceView = null; spaceT0 = performance.now(); $('spaceCover').hidden = false; cancelAnimationFrame(spaceRaf); renderSpace(); }
-function closeSpace() { cancelAnimationFrame(spaceRaf); $('spaceCover').hidden = true; $('spaceName').classList.remove('show'); }
+function closeSpace() { cancelAnimationFrame(spaceRaf); decorating = false; spotSel = null; $('spaceCover').hidden = true; $('spaceName').classList.remove('show'); showDecorUi(); }
 $('spaceBtn').addEventListener('click', openSpace);
 $('spaceBack').addEventListener('click', () => {
   $('spaceName').classList.remove('show');
+  if (decorating) { stopDecorating(); return; }
   if (spaceView !== null) { spaceView = null; cancelAnimationFrame(spaceRaf); renderSpace(); } else closeSpace();
 });
 // turning the planet: drag sideways, or the arrows (about a screen's worth)
@@ -3305,6 +3407,7 @@ $('spinL').addEventListener('click', () => turn(-1));
 $('spinR').addEventListener('click', () => turn(1));
 $('spaceSvg').addEventListener('click', e => {
   if (drag && drag.moved) return;   // that was a swipe
+  const sp = e.target.closest('.dspot'); if (sp && decorating) { pickSpot(+sp.dataset.k); return; }
   const al = e.target.closest('.alien');
   if (al && spaceView !== null) {   // landed: a tapped alien hops and shows its name
     const svg = al.querySelector('svg'); svg.classList.remove('pop'); void svg.getBoundingClientRect(); svg.classList.add('pop');
@@ -3313,9 +3416,272 @@ $('spaceSvg').addEventListener('click', e => {
     return;
   }
   const g = e.target.closest('.tap');
-  if (g && spaceView === null) { spaceView = +g.dataset.view; cancelAnimationFrame(spaceRaf); renderSpace(); }
+  if (g && spaceView === null) { spaceView = +g.dataset.view; decorating = false; cancelAnimationFrame(spaceRaf); renderSpace(); }
   $('spaceName').classList.remove('show');
 });
+
+// ---------- planet decorations ----------
+// Every 3 stars (goals she finished) she picks one decoration for her first planet from this month's 20: that month's
+// holidays first, then the season, party things and everyday things. Which she owns lives in each device's record
+// (decor: the ids picked there), so picks travel with progress links; where they stand (5 spots) and the grown-up's
+// holiday choices stay on this device (slideRead.planet). Ids never change once released: 'h:<holiday>' or '<month>:<drawing>'.
+// Decorating (and the collection) waits until the lesson is done, unless a grown-up opens it from Settings.
+const DK = '#1d2740', DS = `stroke="${DK}" stroke-width="3" stroke-linejoin="round"`;
+const DECOR_EVERY = 3, DSPOTS = 5;
+const ART = {
+  snowman: (a, b) => `<circle cx="50" cy="72" r="22" fill="#fff" ${DS}/><circle cx="50" cy="38" r="15" fill="#fff" ${DS}/><circle cx="45" cy="35" r="2.5" fill="${DK}"/><circle cx="55" cy="35" r="2.5" fill="${DK}"/><path d="M50 40 l10 3 l-10 2z" fill="#f08a24"/><path d="M36 50 h28" stroke="${a}" stroke-width="6" stroke-linecap="round"/>`,
+  pine: () => `<rect x="45" y="78" width="10" height="18" fill="#8a5a33" ${DS}/><path d="M50 6 L80 80 L20 80 Z" fill="#2f7a48" ${DS}/><path d="M50 6 L60 30 Q55 26 50 30 Q45 26 40 30Z M33 48 Q42 44 50 48 Q58 44 67 48 L71 58 Q60 54 50 58 Q40 54 29 58Z" fill="#fff"/>`,
+  igloo: () => `<path d="M12 94 A38 38 0 0 1 88 94 Z" fill="#eaf4ff" ${DS}/><path d="M38 94 v-14 a12 12 0 0 1 24 0 v14" fill="#9fb8d8" ${DS}/><path d="M20 76 h60 M30 62 h40" stroke="#9fb8d8" stroke-width="2.5"/>`,
+  sled: (a) => `<path d="M14 84 h66 q10 0 10 -10" fill="none" stroke="${DK}" stroke-width="4" stroke-linecap="round"/><rect x="18" y="62" width="60" height="14" rx="4" fill="${a}" ${DS}/><path d="M26 76 v8 M70 76 v8" stroke="${DK}" stroke-width="4"/>`,
+  snowflake: (a) => `<g transform="translate(50 52)" stroke="${a}" stroke-width="5" stroke-linecap="round">${[0, 60, 120].map(r => `<path transform="rotate(${r})" d="M0 -38 V38 M-10 -28 L0 -20 L10 -28 M-10 28 L0 20 L10 28"/>`).join('')}</g>`,
+  cocoa: (a) => `<rect x="24" y="44" width="44" height="50" rx="8" fill="${a}" ${DS}/><path d="M68 56 q16 0 16 14 q0 12 -16 12" fill="none" stroke="${DK}" stroke-width="4"/><path d="M36 36 q-6 -10 0 -18 M48 36 q-6 -10 0 -18" fill="none" stroke="#cfd6e6" stroke-width="3" stroke-linecap="round"/>`,
+  mittens: (a, b) => `<path d="M22 94 V54 q0 -16 14 -16 q14 0 14 16 V94 Z" fill="${a}" ${DS}/><path d="M22 60 q-10 -4 -8 -14" fill="none" stroke="${DK}" stroke-width="3"/><path d="M54 94 V54 q0 -16 14 -16 q14 0 14 16 V94 Z" fill="${b}" ${DS}/><rect x="20" y="84" width="32" height="10" fill="#fff" ${DS}/><rect x="52" y="84" width="32" height="10" fill="#fff" ${DS}/>`,
+  cake: (a, b) => `<rect x="20" y="56" width="60" height="38" rx="6" fill="${a}" ${DS}/><path d="M20 66 q10 8 20 0 q10 8 20 0 q10 8 20 0" fill="none" stroke="#fff" stroke-width="5"/><rect x="47" y="34" width="6" height="22" fill="${b}" ${DS}/><path d="M50 18 q6 8 0 14 q-6 -6 0 -14z" fill="#ffb02e"/>`,
+  gift: (a, b) => `<rect x="18" y="46" width="64" height="48" rx="4" fill="${a}" ${DS}/><rect x="14" y="36" width="72" height="14" rx="3" fill="${a}" ${DS}/><rect x="45" y="36" width="10" height="58" fill="${b}"/><path d="M50 36 c-20 -18 -30 0 0 0 c30 0 20 -18 0 0z" fill="${b}" ${DS}/>`,
+  balloons: (a, b) => `<path d="M50 96 L34 52 M50 96 L50 44 M50 96 L66 54" stroke="${DK}" stroke-width="2" fill="none"/><ellipse cx="34" cy="38" rx="14" ry="17" fill="${a}" ${DS}/><ellipse cx="66" cy="40" rx="14" ry="17" fill="${b}" ${DS}/><ellipse cx="50" cy="28" rx="14" ry="17" fill="#fff" ${DS}/>`,
+  fireworks: (a, b) => `<g stroke="${a}" stroke-width="5" stroke-linecap="round">${[0,45,90,135,180,225,270,315].map(r => `<line transform="rotate(${r} 38 36)" x1="38" y1="22" x2="38" y2="8"/>`).join('')}</g><g stroke="${b}" stroke-width="4" stroke-linecap="round">${[0,60,120,180,240,300].map(r => `<line transform="rotate(${r} 70 60)" x1="70" y1="50" x2="70" y2="40"/>`).join('')}</g><circle cx="38" cy="36" r="5" fill="#fff"/><circle cx="70" cy="60" r="4" fill="#fff"/><line x1="70" y1="70" x2="70" y2="96" stroke="${DK}" stroke-width="3"/>`,
+  lantern: (a, b) => `<line x1="50" y1="4" x2="50" y2="18" stroke="${DK}" stroke-width="3"/><rect x="38" y="16" width="24" height="8" rx="2" fill="${b}" ${DS}/><ellipse cx="50" cy="52" rx="28" ry="30" fill="${a}" ${DS}/><path d="M50 22 v60 M36 26 q-10 26 0 52 M64 26 q10 26 0 52" fill="none" stroke="${DK}" stroke-width="2" opacity=".5"/><rect x="38" y="80" width="24" height="8" rx="2" fill="${b}" ${DS}/>`,
+  bunting: (a, b) => `<line x1="12" y1="20" x2="12" y2="96" stroke="${DK}" stroke-width="4"/><line x1="88" y1="20" x2="88" y2="96" stroke="${DK}" stroke-width="4"/><path d="M12 24 Q50 44 88 24" fill="none" stroke="${DK}" stroke-width="2"/>${[[22,29],[38,35],[54,36],[70,32]].map(([x,y],i) => `<path d="M${x} ${y} l12 2 l-7 16z" fill="${i%2?b:a}" ${DS}/>`).join('')}`,
+  mask: (a, b) => `<line x1="24" y1="60" x2="24" y2="96" stroke="${DK}" stroke-width="4"/><path d="M80 38 q12 -18 2 -34" fill="none" stroke="${b}" stroke-width="6" stroke-linecap="round"/><path d="M12 40 Q50 28 88 40 Q86 68 62 64 Q50 56 38 64 Q14 68 12 40z" fill="${a}" ${DS}/><ellipse cx="33" cy="48" rx="8" ry="5" fill="${DK}"/><ellipse cx="67" cy="48" rx="8" ry="5" fill="${DK}"/>`,
+  goldfish: (a) => `<rect x="30" y="88" width="40" height="8" rx="3" fill="#8a5a33" ${DS}/><circle cx="50" cy="58" r="32" fill="#bfe6ff" fill-opacity=".75" ${DS}/><path d="M58 62 l14 -10 v20z" fill="#ff9a3c" ${DS}/><ellipse cx="46" cy="62" rx="14" ry="9" fill="#ff9a3c" ${DS}/><circle cx="40" cy="60" r="2" fill="${DK}"/><path d="M26 36 q24 -8 48 0" fill="none" stroke="#fff" stroke-width="3" opacity=".7"/><path d="M30 86 q6 -12 4 -20 M66 86 q-4 -12 0 -18" stroke="${a}" stroke-width="3" fill="none"/>`,
+  pie: (a, b) => `<path d="M12 64 L88 64 L80 90 L20 90Z" fill="${a}" ${DS}/><ellipse cx="50" cy="64" rx="38" ry="11" fill="#e8b96a" ${DS}/><path d="M36 62 l6 4 M50 60 v6 M64 62 l-6 4" stroke="${DK}" stroke-width="2.5"/><path d="M42 44 q8 -10 0 -18 M58 46 q8 -10 0 -18" fill="none" stroke="${b}" stroke-width="3" stroke-linecap="round" opacity=".8"/>`,
+  globe: (a) => `<path d="M50 80 v12 M34 94 h32" stroke="${DK}" stroke-width="5" stroke-linecap="round"/><path d="M22 20 A38 38 0 0 0 78 78" fill="none" stroke="${DK}" stroke-width="3"/><circle cx="50" cy="48" r="30" fill="#4f9ed8" ${DS}/><path d="M34 30 q10 -4 14 4 q-2 8 -10 10 q-8 2 -4 -14z M54 46 q12 -6 18 4 q-4 12 -14 14 q-8 -8 -4 -18z" fill="${a}"/>`,
+  carp: (a, b) => `<line x1="16" y1="4" x2="16" y2="96" stroke="${DK}" stroke-width="4"/><circle cx="16" cy="6" r="4" fill="#ffd34d" ${DS}/><path d="M18 14 Q56 6 84 20 L74 26 L86 34 Q56 44 18 34Z" fill="${a}" ${DS}/><circle cx="30" cy="22" r="4" fill="#fff" ${DS}/><path d="M18 44 Q50 38 74 50 L66 55 L76 62 Q50 70 18 62Z" fill="${b}" ${DS}/><circle cx="29" cy="52" r="3.5" fill="#fff" ${DS}/>`,
+  bouquet: (a, b) => `<path d="M50 94 L36 58 M50 94 L50 54 M50 94 L64 58" stroke="#3a9356" stroke-width="3"/><circle cx="34" cy="46" r="12" fill="${a}" ${DS}/><circle cx="66" cy="46" r="12" fill="${b}" ${DS}/><circle cx="50" cy="36" r="12" fill="#fff" ${DS}/><circle cx="50" cy="36" r="4" fill="#ffd34d"/><path d="M34 66 L66 66 L54 94 L46 94Z" fill="#fff" ${DS}/>`,
+  maypole: (a, b) => `<line x1="50" y1="10" x2="50" y2="96" stroke="#8a5a33" stroke-width="6"/><ellipse cx="50" cy="20" rx="16" ry="6" fill="#3a9356" ${DS}/><circle cx="40" cy="18" r="3" fill="${a}"/><circle cx="60" cy="18" r="3" fill="${b}"/><path d="M50 22 Q36 56 18 92 M50 22 Q62 56 82 92 M50 22 Q42 60 34 94 M50 22 Q58 60 66 94" fill="none" stroke-width="3" stroke="${a}"/><path d="M50 22 Q30 60 24 94 M50 22 Q70 60 76 94" fill="none" stroke-width="3" stroke="${b}"/>`,
+  dragonBoat: (a, b) => `<path d="M8 72 L86 72 Q80 90 20 90 Q10 86 8 72z" fill="${a}" ${DS}/><path d="M80 72 Q84 50 92 44 Q98 50 92 56 Q88 60 90 72z" fill="${a}" ${DS}/><circle cx="91" cy="48" r="2" fill="${DK}"/><path d="M8 72 q-4 -10 4 -14" fill="none" stroke="${a}" stroke-width="4"/>${[26,42,58,74].map(x => `<circle cx="${x}" cy="62" r="6" fill="${b}" ${DS}/><line x1="${x-4}" y1="66" x2="${x-14}" y2="88" stroke="${DK}" stroke-width="2.5"/>`).join('')}`,
+  wishTree: (a, b) => `<rect x="44" y="6" width="10" height="90" fill="#6fbf5a" ${DS}/><path d="M44 30 h10 M44 56 h10 M44 80 h10" stroke="${DK}" stroke-width="2"/><path d="M54 24 q20 -10 32 -2 q-16 8 -32 2z M44 46 q-20 -10 -32 -2 q16 8 32 2z" fill="#3a9356" ${DS}/><rect x="62" y="34" width="8" height="20" fill="${a}" ${DS}/><rect x="26" y="52" width="8" height="20" fill="${b}" ${DS}/><rect x="64" y="62" width="8" height="20" fill="#fff" ${DS}/>`,
+  tomato: () => `<circle cx="36" cy="72" r="20" fill="#e2574c" ${DS}/><circle cx="64" cy="62" r="24" fill="#e2574c" ${DS}/><path d="M64 38 l-6 -6 M64 38 l7 -5 M64 38 v-9 M36 52 l-5 -5 M36 52 l5 -5" stroke="#3a9356" stroke-width="4" stroke-linecap="round"/><circle cx="72" cy="54" r="4" fill="#fff" opacity=".5"/><path d="M14 94 q12 -10 20 0 q10 -8 18 0" fill="#e2574c" opacity=".6"/>`,
+  mooncake: (a) => `<circle cx="74" cy="18" r="12" fill="#fff6c8"/><circle cx="46" cy="64" r="30" fill="#d9a250" ${DS}/><circle cx="46" cy="64" r="20" fill="none" stroke="#9c6a28" stroke-width="3"/><path d="M38 64 h16 M46 56 v16" stroke="#9c6a28" stroke-width="3"/><path d="M16 94 h60" stroke="${a}" stroke-width="5" stroke-linecap="round"/>`,
+  bonfire: () => `<path d="M18 94 L82 80 M18 80 L82 94" stroke="#8a5a33" stroke-width="9" stroke-linecap="round"/><path d="M50 84 C26 80 28 56 40 44 C40 56 46 56 46 50 C46 36 56 28 54 14 C70 28 76 52 64 62 C70 60 72 54 70 48 C80 62 74 84 50 84z" fill="#ff9a3c" ${DS}/><path d="M50 82 C40 80 40 66 48 58 C50 66 56 66 56 60 C62 68 60 80 50 82z" fill="#ffd34d"/>`,
+  starLights: (a, b) => `<line x1="10" y1="20" x2="10" y2="96" stroke="${DK}" stroke-width="4"/><line x1="90" y1="20" x2="90" y2="96" stroke="${DK}" stroke-width="4"/><path d="M10 22 Q50 60 90 22" fill="none" stroke="${DK}" stroke-width="2"/>${[[22,33,a],[36,41,b],[50,44,'#ffd34d'],[64,41,a],[78,33,b]].map(([x,y,c]) => `<ellipse cx="${x}" cy="${y+6}" rx="4.5" ry="6" fill="${c}" ${DS}/>`).join('')}`,
+  christmasTree: (a, b) => `<rect x="44" y="80" width="12" height="16" fill="#8a5a33" ${DS}/><path d="M50 14 L82 82 H18Z" fill="#3a9356" ${DS}/><circle cx="40" cy="64" r="4" fill="${a}"/><circle cx="60" cy="54" r="4" fill="${b}"/><circle cx="52" cy="72" r="4" fill="${a}"/><polygon transform="translate(50 12) scale(1.6)" points="0,-8 2.4,-3.3 7.8,-2.5 3.8,1.3 4.8,6.6 0,4 -4.8,6.6 -3.8,1.3 -7.8,-2.5 -2.4,-3.3" fill="#ffd34d" ${DS}/>`,
+  menorah: (a) => `<path d="M50 56 v30 M34 94 h32" stroke="${DK}" stroke-width="5" stroke-linecap="round"/><path d="M14 56 h72" stroke="${DK}" stroke-width="5" stroke-linecap="round"/>${[14,23,32,41,50,59,68,77,86].map(x => `<rect x="${x-3}" y="${x === 50 ? 30 : 38}" width="6" height="${x === 50 ? 26 : 18}" fill="${a}" ${DS}/><path d="M${x} ${x === 50 ? 20 : 28} q4 5 0 9 q-4 -4 0 -9z" fill="#ffb02e"/>`).join('')}`,
+  diya: (a) => `<path d="M14 70 Q50 100 86 70 Q50 62 14 70z" fill="${a}" ${DS}/><path d="M68 68 q4 -2 8 -2" stroke="${DK}" stroke-width="3"/><path d="M72 64 q8 -12 0 -24 q-8 12 0 24z" fill="#ffb02e" ${DS}/><path d="M72 60 q3 -6 0 -12 q-3 6 0 12z" fill="#ffe680"/><path d="M28 74 h44" stroke="#ffd34d" stroke-width="3" stroke-dasharray="4 4"/>`,
+  crescentLantern: (a, b) => `<path d="M46 6 a10 10 0 1 0 12 12 a8 8 0 1 1 -12 -12z" fill="#ffd34d" ${DS}/><line x1="50" y1="22" x2="50" y2="30" stroke="${DK}" stroke-width="3"/><path d="M36 30 H64 L70 44 L64 80 H36 L30 44Z" fill="${a}" ${DS}/><path d="M40 46 H60 L58 74 H42Z" fill="#ffe680" ${DS}/><path d="M30 44 H70" stroke="${DK}" stroke-width="3"/><rect x="34" y="80" width="32" height="12" rx="3" fill="${b}" ${DS}/>`,
+  easterEggs: (a, b) => `<ellipse cx="30" cy="70" rx="14" ry="19" fill="${a}" ${DS}/><path d="M17 66 q13 6 26 0" stroke="#fff" stroke-width="4" fill="none"/><ellipse cx="70" cy="70" rx="14" ry="19" fill="${b}" ${DS}/><circle cx="66" cy="64" r="3" fill="#fff"/><circle cx="74" cy="74" r="3" fill="#fff"/><ellipse cx="50" cy="58" rx="15" ry="20" fill="#ffd34d" ${DS}/><path d="M36 56 l7 -5 l7 5 l7 -5 l7 5" stroke="${a}" stroke-width="3" fill="none"/><path d="M8 96 l6 -12 l6 12 l6 -10 l6 10 l6 -12 l6 12 l6 -10 l6 10 l6 -12 l6 12 l6 -10 l6 10 l6 -12 l6 12z" fill="#3a9356"/>`,
+  lotusLantern: (a, b) => `<line x1="50" y1="4" x2="50" y2="22" stroke="${DK}" stroke-width="3"/><path d="M50 26 C40 40 40 62 50 76 C60 62 60 40 50 26z" fill="${a}" ${DS}/><path d="M48 76 C30 70 24 50 30 38 C40 48 44 62 48 76z M52 76 C70 70 76 50 70 38 C60 48 56 62 52 76z" fill="${b}" ${DS}/><path d="M50 76 C30 82 16 70 14 58 C28 60 42 68 50 76z M50 76 C70 82 84 70 86 58 C72 60 58 68 50 76z" fill="${a}" ${DS}/><path d="M42 84 h16 l-4 10 h-8z" fill="#3a9356" ${DS}/>`,
+  colorSplash: (a, b) => `<path d="M6 94 Q20 64 34 94z" fill="${a}" ${DS}/><path d="M34 94 Q50 56 66 94z" fill="#ffd34d" ${DS}/><path d="M66 94 Q80 64 94 94z" fill="${b}" ${DS}/><circle cx="22" cy="40" r="6" fill="${a}"/><circle cx="50" cy="30" r="8" fill="#ffd34d"/><circle cx="78" cy="42" r="6" fill="${b}"/><circle cx="36" cy="52" r="4" fill="${b}"/><circle cx="64" cy="54" r="4" fill="${a}"/>`,
+  cinnamonBun: () => `<ellipse cx="50" cy="70" rx="36" ry="22" fill="#c98a4b" ${DS}/><path d="M50 70 m-4 0 a4 4 0 1 1 8 0 a10 10 0 1 1 -18 0 a16 16 0 1 1 30 0 a22 22 0 1 1 -40 0" fill="none" stroke="#8a5a33" stroke-width="3"/><g fill="#fff">${[[30,60],[46,54],[62,58],[70,72],[40,80],[56,82]].map(([x,y]) => `<circle cx="${x}" cy="${y}" r="2"/>`).join('')}</g>`,
+  candleCrown: (a) => `<ellipse cx="50" cy="80" rx="38" ry="12" fill="#3a9356" ${DS}/>${[20,35,50,65,80].map(x => `<rect x="${x-4}" y="${x === 50 ? 36 : 46}" width="8" height="${x === 50 ? 40 : 30}" fill="#fff" ${DS}/><path d="M${x} ${x === 50 ? 24 : 34} q5 6 0 11 q-5 -5 0 -11z" fill="#ffb02e"/>`).join('')}<circle cx="30" cy="86" r="3" fill="${a}"/><circle cx="70" cy="86" r="3" fill="${a}"/>`,
+  waffle: () => `<path d="M50 14 L86 50 L50 86 L14 50Z" fill="#e8b96a" ${DS}/><path d="M32 32 L68 68 M41 23 L77 59 M23 41 L59 77 M68 32 L32 68 M77 41 L41 77 M59 23 L23 59" stroke="#b07a32" stroke-width="3"/><path d="M44 40 q6 -8 12 0 q-6 8 -12 0z" fill="#e2574c"/><circle cx="58" cy="56" r="5" fill="#fff"/>`,
+  semla: () => `<path d="M16 70 Q16 92 50 92 Q84 92 84 70Z" fill="#d9a250" ${DS}/><path d="M18 70 Q14 54 30 56 Q34 44 50 48 Q66 44 70 56 Q86 54 82 70Z" fill="#fff" ${DS}/><path d="M22 52 Q24 30 50 28 Q76 30 78 52 Q64 46 50 48 Q36 46 22 52z" fill="#d9a250" ${DS}/><g fill="#fff">${[[34,38],[48,34],[62,38],[56,42],[42,42]].map(([x,y]) => `<circle cx="${x}" cy="${y}" r="2"/>`).join('')}</g>`,
+  heartBalloon: (a) => `<path d="M50 96 q-6 -14 0 -32" fill="none" stroke="${DK}" stroke-width="2.5"/><path d="M50 64 C20 44 24 12 42 14 Q50 16 50 26 Q50 16 58 14 C76 12 80 44 50 64 Z" fill="${a}" ${DS}/>`,
+  heartTree: (a, b) => `<rect x="45" y="62" width="10" height="34" fill="#8a5a33" ${DS}/><path d="M50 70 C10 44 16 8 38 10 Q50 12 50 26 Q50 12 62 10 C84 8 90 44 50 70 Z" fill="${b}" ${DS}/><circle cx="40" cy="34" r="5" fill="${a}"/><circle cx="60" cy="40" r="5" fill="${a}"/>`,
+  letter: (a) => `<rect x="14" y="40" width="72" height="50" rx="6" fill="#fff" ${DS}/><path d="M14 44 L50 70 L86 44" fill="none" ${DS}/><path d="M50 62 c-8 -6 -6 -14 0 -10 c6 -4 8 4 0 10z" fill="${a}"/>`,
+  kite: (a, b) => `<path d="M50 6 L72 34 L50 66 L28 34 Z" fill="${a}" ${DS}/><path d="M50 6 V66 M28 34 H72" stroke="${DK}" stroke-width="2"/><path d="M50 66 q-8 10 0 16 q8 6 0 14" fill="none" stroke="${b}" stroke-width="3"/>`,
+  rainbow: () => `<path d="M10 94 A40 40 0 0 1 90 94" fill="none" stroke="#e2574c" stroke-width="8"/><path d="M18 94 A32 32 0 0 1 82 94" fill="none" stroke="#ffd34d" stroke-width="8"/><path d="M26 94 A24 24 0 0 1 74 94" fill="none" stroke="#3a9356" stroke-width="8"/><path d="M34 94 A16 16 0 0 1 66 94" fill="none" stroke="#78a8ec" stroke-width="8"/>`,
+  rainUmbrella: (a) => `<path d="M50 30 V90 q0 8 -8 8" fill="none" stroke="${DK}" stroke-width="4"/><path d="M12 36 Q50 -4 88 36 Z" fill="${a}" ${DS}/><path d="M20 12 l-4 8 M80 10 l-4 8 M90 46 l-4 8" stroke="#78a8ec" stroke-width="3" stroke-linecap="round"/>`,
+  tulip: (a, b) => `<path d="M30 96 V60 M50 96 V50 M70 96 V62" stroke="#3a9356" stroke-width="4"/><path d="M22 60 q8 -22 16 0 z" fill="${a}" ${DS}/><path d="M42 50 q8 -24 16 0 z" fill="${b}" ${DS}/><path d="M62 62 q8 -22 16 0 z" fill="${a}" ${DS}/>`,
+  daisy: (a) => `<path d="M50 96 V54" stroke="#3a9356" stroke-width="4"/><g transform="translate(50 40)">${[0, 45, 90, 135, 180, 225, 270, 315].map(r => `<ellipse transform="rotate(${r})" cx="0" cy="-16" rx="7" ry="13" fill="#fff" ${DS}/>`).join('')}<circle r="9" fill="${a}" ${DS}/></g>`,
+  birdhouse: (a, b) => `<rect x="47" y="60" width="6" height="36" fill="#8a5a33" ${DS}/><rect x="28" y="30" width="44" height="34" fill="${a}" ${DS}/><path d="M22 32 L50 8 L78 32 Z" fill="${b}" ${DS}/><circle cx="50" cy="46" r="7" fill="${DK}"/>`,
+  nest: (a) => `<path d="M14 70 Q50 100 86 70 Z" fill="#a0703f" ${DS}/><ellipse cx="38" cy="66" rx="9" ry="11" fill="${a}" ${DS}/><ellipse cx="54" cy="64" rx="9" ry="11" fill="#fff" ${DS}/><ellipse cx="68" cy="68" rx="8" ry="10" fill="${a}" ${DS}/>`,
+  mushroom: (a) => `<rect x="40" y="58" width="20" height="36" rx="8" fill="#fff1d6" ${DS}/><path d="M14 60 Q50 4 86 60 Z" fill="${a}" ${DS}/><circle cx="36" cy="40" r="6" fill="#fff"/><circle cx="60" cy="34" r="5" fill="#fff"/><circle cx="68" cy="50" r="4" fill="#fff"/>`,
+  sandcastle: (a) => `<rect x="18" y="56" width="64" height="38" fill="#f2cf7d" ${DS}/><rect x="36" y="34" width="28" height="22" fill="#f2cf7d" ${DS}/><path d="M50 34 V14" stroke="${DK}" stroke-width="3"/><path d="M50 14 l14 5 l-14 5z" fill="${a}"/><path d="M44 94 v-14 a6 6 0 0 1 12 0 v14" fill="#c99b45"/>`,
+  beachUmbrella: (a) => `<path d="M50 30 V96" stroke="${DK}" stroke-width="4"/><path d="M10 34 Q50 -6 90 34 Z" fill="${a}" ${DS}/><path d="M30 34 Q50 4 70 34" fill="#fff" ${DS}/>`,
+  palm: () => `<path d="M52 96 Q46 60 54 30" fill="none" stroke="#8a5a33" stroke-width="9" stroke-linecap="round"/><path d="M54 30 q-30 -10 -42 8 M54 30 q30 -12 40 8 M54 30 q-14 -22 -32 -20 M54 30 q16 -22 34 -16" fill="none" stroke="#3a9356" stroke-width="8" stroke-linecap="round"/>`,
+  sun: (a) => `<g transform="translate(50 50)"><g stroke="${a}" stroke-width="5" stroke-linecap="round">${[0, 45, 90, 135, 180, 225, 270, 315].map(r => `<path transform="rotate(${r})" d="M0 -30 V-42"/>`).join('')}</g><circle r="22" fill="#ffd34d" ${DS}/><path d="M-8 4 q8 8 16 0" fill="none" stroke="${DK}" stroke-width="3"/></g>`,
+  beachBall: (a, b) => `<circle cx="50" cy="66" r="28" fill="#fff" ${DS}/><path d="M50 38 q-10 28 0 56 z" fill="${a}"/><path d="M50 38 q10 28 0 56 z" fill="${b}"/><path d="M50 38 q-22 28 0 56 M50 38 q22 28 0 56" fill="none" ${DS}/>`,
+  sailboat: (a) => `<path d="M14 76 h72 l-10 16 h-52 z" fill="#8a5a33" ${DS}/><path d="M50 74 V14" stroke="${DK}" stroke-width="3"/><path d="M52 16 L80 70 H52 Z" fill="#fff" ${DS}/><path d="M48 24 L24 70 H48 Z" fill="${a}" ${DS}/>`,
+  iceCream: (a, b) => `<path d="M34 50 L50 96 L66 50 Z" fill="#e8b46a" ${DS}/><circle cx="50" cy="40" r="16" fill="${a}" ${DS}/><circle cx="50" cy="20" r="12" fill="${b}" ${DS}/>`,
+  fireflies: (a) => `<rect x="30" y="34" width="40" height="60" rx="10" fill="#cfe9ff" fill-opacity=".5" ${DS}/><rect x="28" y="26" width="44" height="10" rx="3" fill="${a}" ${DS}/><circle cx="42" cy="58" r="4" fill="#ffe46b"/><circle cx="58" cy="70" r="4" fill="#ffe46b"/><circle cx="50" cy="82" r="4" fill="#ffe46b"/>`,
+  appleTree: (a) => `<rect x="45" y="60" width="10" height="36" fill="#8a5a33" ${DS}/><circle cx="50" cy="40" r="30" fill="#3a9356" ${DS}/><circle cx="38" cy="36" r="5" fill="${a}"/><circle cx="60" cy="30" r="5" fill="${a}"/><circle cx="56" cy="52" r="5" fill="${a}"/>`,
+  autumnTree: (a, b) => `<rect x="45" y="60" width="10" height="36" fill="#8a5a33" ${DS}/><circle cx="50" cy="40" r="28" fill="${b}" ${DS}/><circle cx="34" cy="50" r="14" fill="${a}" ${DS}/><circle cx="66" cy="52" r="13" fill="#e8a91c" ${DS}/>`,
+  pumpkin: () => `<ellipse cx="50" cy="72" rx="36" ry="24" fill="#f08a24" ${DS}/><path d="M50 48 q-14 24 0 48 M50 48 q14 24 0 48" fill="none" stroke="#c96512" stroke-width="3"/><path d="M50 50 q2 -12 10 -14" fill="none" stroke="#3a9356" stroke-width="5" stroke-linecap="round"/>`,
+  leafPile: (a, b) => `<path d="M8 94 Q50 50 92 94 Z" fill="${a}" ${DS}/><path d="M30 70 l8 -6 l2 10z M58 66 l8 -4 l0 10z" fill="${b}"/><path d="M72 40 q10 -6 14 4 q-8 6 -14 -4z" fill="${b}" ${DS}/>`,
+  acorn: (a) => `<path d="M24 52 Q24 96 50 96 Q76 96 76 52 Z" fill="#c98a4a" ${DS}/><path d="M18 54 Q50 18 82 54 Z" fill="${a}" ${DS}/><rect x="44" y="70" width="12" height="18" rx="6" fill="${DK}"/>`,
+  hayBale: (a) => `<rect x="14" y="56" width="72" height="38" rx="8" fill="#e8c25a" ${DS}/><path d="M14 68 h72 M14 82 h72" stroke="${a}" stroke-width="3"/>`,
+  bench: (a) => `<rect x="12" y="58" width="76" height="10" rx="3" fill="${a}" ${DS}/><rect x="12" y="40" width="76" height="10" rx="3" fill="${a}" ${DS}/><path d="M20 68 v26 M80 68 v26 M20 50 v8 M80 50 v8" stroke="${DK}" stroke-width="5"/>`,
+  lamp: (a) => `<path d="M50 34 V96 M38 96 h24" stroke="${DK}" stroke-width="5"/><path d="M34 34 h32 l-6 -20 h-20 z" fill="${a}" ${DS}/><circle cx="50" cy="40" r="6" fill="#ffe46b"/>`,
+  fountain: (a) => `<ellipse cx="50" cy="86" rx="38" ry="10" fill="${a}" ${DS}/><rect x="44" y="50" width="12" height="36" fill="#cfd6e6" ${DS}/><path d="M50 50 q-20 -20 -30 20 M50 50 q20 -20 30 20 M50 50 V20" fill="none" stroke="#78a8ec" stroke-width="4" stroke-linecap="round"/>`,
+  swing: (a) => `<path d="M16 96 L30 18 L50 22 M84 96 L70 18 L50 22" fill="none" stroke="${DK}" stroke-width="5"/><path d="M42 22 V70 M58 22 V70" stroke="${DK}" stroke-width="2.5"/><rect x="38" y="68" width="24" height="7" rx="3" fill="${a}" ${DS}/>`,
+  tent: (a) => `<path d="M10 94 L50 20 L90 94 Z" fill="${a}" ${DS}/><path d="M50 20 L40 94 H60 Z" fill="${DK}" opacity=".7"/>`,
+  mailbox: (a) => `<path d="M50 60 V96" stroke="#8a5a33" stroke-width="7"/><path d="M26 62 V40 a14 14 0 0 1 14 -14 h20 a14 14 0 0 1 14 14 V62 Z" fill="${a}" ${DS}/><path d="M74 38 V22 h10 v8 h-10" fill="#e2574c" ${DS}/>`,
+  lighthouse: (a) => `<path d="M38 94 L42 30 H58 L62 94 Z" fill="#fff" ${DS}/><path d="M40 70 h20 M41 50 h18" stroke="${a}" stroke-width="7"/><rect x="40" y="16" width="20" height="14" fill="#ffe46b" ${DS}/><path d="M38 16 L50 4 L62 16 Z" fill="${a}" ${DS}/>`,
+  windmill: (a) => `<path d="M40 94 L44 44 H56 L60 94 Z" fill="#e8ecff" ${DS}/><g transform="translate(50 42)" fill="${a}" ${DS}>${[0, 90, 180, 270].map(r => `<path transform="rotate(${r + 20})" d="M0 0 L6 -34 L-6 -34 Z"/>`).join('')}</g><circle cx="50" cy="42" r="4" fill="${DK}"/>`,
+  pot: (a, b) => `<path d="M28 66 h44 l-6 28 h-32 z" fill="${a}" ${DS}/><path d="M50 66 V40" stroke="#3a9356" stroke-width="4"/><circle cx="50" cy="32" r="12" fill="${b}" ${DS}/><circle cx="50" cy="32" r="4" fill="#ffd34d"/>`,
+  flag: (a) => `<path d="M30 96 V10" stroke="${DK}" stroke-width="4"/><path d="M32 12 h46 l-10 14 l10 14 h-46 z" fill="${a}" ${DS}/>`,
+  telescope: (a) => `<path d="M50 60 L34 96 M50 60 L66 96 M50 60 V96" stroke="${DK}" stroke-width="4"/><g transform="rotate(-30 50 50)"><rect x="18" y="42" width="64" height="16" rx="4" fill="${a}" ${DS}/><rect x="76" y="38" width="10" height="24" rx="3" fill="#e8ecff" ${DS}/></g>`,
+  rocks: (a) => `<path d="M10 94 Q14 66 34 66 Q48 66 50 94 Z" fill="#9aa3bd" ${DS}/><path d="M44 94 Q50 56 72 58 Q90 62 90 94 Z" fill="#b6bfd6" ${DS}/><circle cx="72" cy="74" r="4" fill="${a}"/>`,
+  pond: (a) => `<ellipse cx="50" cy="84" rx="40" ry="12" fill="#78a8ec" ${DS}/><ellipse cx="34" cy="82" rx="8" ry="4" fill="#3a9356"/><path d="M60 82 q6 -10 12 0" fill="${a}" ${DS}/>`
+};
+const EVERGREEN = ['bench', 'lamp', 'fountain', 'swing', 'tent', 'mailbox', 'lighthouse', 'windmill', 'pot', 'flag', 'telescope', 'rocks', 'pond'];   // 13 in every month, in that month's colours
+const MONTHS = [   // [name, colour, colour, 5 season things, 2 celebration things]
+  ['January', '#78a8ec', '#e86a92', ['snowman', 'igloo', 'sled', 'snowflake', 'mittens', 'fireworks', 'lantern']],
+  ['February', '#e86a92', '#ffc2d4', ['heartTree', 'letter', 'snowflake', 'cocoa', 'snowman', 'heartBalloon', 'gift']],
+  ['March', '#3a9356', '#ffd34d', ['kite', 'rainbow', 'rainUmbrella', 'mushroom', 'tulip', 'balloons', 'bunting']],
+  ['April', '#b48be0', '#ffd34d', ['tulip', 'daisy', 'rainUmbrella', 'nest', 'birdhouse', 'cake', 'balloons']],
+  ['May', '#e86a92', '#ffd34d', ['daisy', 'tulip', 'nest', 'kite', 'mushroom', 'bunting', 'gift']],
+  ['June', '#4f9ed8', '#f2cf7d', ['sandcastle', 'beachUmbrella', 'palm', 'sun', 'sailboat', 'lantern', 'cake']],
+  ['July', '#e2574c', '#ffd34d', ['sun', 'iceCream', 'beachBall', 'sailboat', 'fireflies', 'fireworks', 'bunting']],
+  ['August', '#f08a24', '#4f9ed8', ['sandcastle', 'beachUmbrella', 'palm', 'iceCream', 'fireflies', 'balloons', 'lantern']],
+  ['September', '#e2574c', '#3a9356', ['appleTree', 'autumnTree', 'acorn', 'hayBale', 'kite', 'cake', 'gift']],
+  ['October', '#f08a24', '#e2574c', ['pumpkin', 'autumnTree', 'leafPile', 'hayBale', 'mushroom', 'lantern', 'bunting']],
+  ['November', '#a0522d', '#e8a91c', ['acorn', 'leafPile', 'autumnTree', 'pumpkin', 'cocoa', 'gift', 'cake']],
+  ['December', '#e2574c', '#3a9356', ['pine', 'snowman', 'sled', 'snowflake', 'cocoa', 'fireworks', 'lantern']]
+];
+const HOL = [
+  { id: 'newyear', name: "New Year's Day", m: 0, k: 'fireworks', a: '#78a8ec', b: '#ffd34d', c: '*' },
+  { id: 'lunar', name: 'Lunar New Year', m: 0, k: 'lantern', a: '#e2574c', b: '#ffd34d', c: 'mix CN KR', moves: 1 },
+  { id: 'republic', name: 'Republic Day (India)', m: 0, k: 'flag', a: '#ff9933', b: '#138808', c: 'IN' },
+  { id: 'valentine', name: "Valentine's Day", m: 1, k: 'heartBalloon', a: '#e86a92', b: '#ffc2d4', c: 'mix US CA GB MX' },
+  { id: 'carnival', name: 'Carnival', m: 1, k: 'mask', a: '#b48be0', b: '#ffd34d', c: 'mix BR', moves: 1 },
+  { id: 'semla', name: 'Semla Day (Sweden)', m: 1, k: 'semla', a: '#d9a250', b: '#fff', c: 'SE', moves: 1 },
+  { id: 'waffle', name: 'Waffle Day (Sweden)', m: 2, k: 'waffle', a: '#e8b96a', b: '#e2574c', c: 'SE' },
+  { id: 'nowruz', name: 'Nowruz (Persian New Year)', m: 2, k: 'goldfish', a: '#3a9356', b: '#ffd34d', c: 'mix' },
+  { id: 'piday', name: 'Pi Day', m: 2, k: 'pie', a: '#4f9ed8', b: '#b48be0', c: 'US' },
+  { id: 'mothersgb', name: "Mother's Day (UK)", m: 2, k: 'bouquet', a: '#e86a92', b: '#ffd34d', c: 'GB', moves: 1 },
+  { id: 'nino', name: 'Children\'s Day (Mexico)', m: 3, k: 'balloons', a: '#e2574c', b: '#3a9356', c: 'MX' },
+  { id: 'earth', name: 'Earth Day', m: 3, k: 'globe', a: '#3a9356', b: '#4f9ed8', c: '*' },
+  { id: 'valborg', name: 'Walpurgis Night (Sweden)', m: 3, k: 'bonfire', a: '#f08a24', b: '#ffd34d', c: 'SE' },
+  { id: 'mayday', name: 'May Day', m: 4, k: 'maypole', a: '#e86a92', b: '#4f9ed8', c: 'mix GB' },
+  { id: 'kodomo', name: "Children's Day (Japan)", m: 4, k: 'carp', a: '#e2574c', b: '#4f9ed8', c: 'mix JP' },
+  { id: 'eorini', name: "Children's Day (Korea)", m: 4, k: 'balloons', a: '#4f9ed8', b: '#e2574c', c: 'KR' },
+  { id: 'mothers', name: "Mother's Day", m: 4, k: 'bouquet', a: '#e86a92', b: '#ffd34d', c: 'mix US CA MX BR JP SE', moves: 1 },
+  { id: 'dragonboat', name: 'Dragon Boat Festival', m: 5, k: 'dragonBoat', a: '#e2574c', b: '#ffd34d', c: 'mix CN', moves: 1 },
+  { id: 'midsummer', name: 'Midsummer', m: 5, k: 'maypole', a: '#ffd34d', b: '#4f9ed8', c: 'mix SE' },
+  { id: 'nationaldagen', name: 'National Day (Sweden)', m: 5, k: 'flag', a: '#4f9ed8', b: '#ffd34d', c: 'SE' },
+  { id: 'canada', name: 'Canada Day', m: 6, k: 'fireworks', a: '#e2574c', b: '#fff', c: 'CA' },
+  { id: 'july4', name: 'Independence Day (US)', m: 6, k: 'fireworks', a: '#e2574c', b: '#4f9ed8', c: 'US' },
+  { id: 'tanabata', name: 'Tanabata (star festival)', m: 6, k: 'wishTree', a: '#e86a92', b: '#78a8ec', c: 'mix JP' },
+  { id: 'tomatina', name: 'La Tomatina', m: 7, k: 'tomato', a: '#e2574c', b: '#3a9356', c: 'mix' },
+  { id: 'indiaday', name: 'Independence Day (India)', m: 7, k: 'kite', a: '#ff9933', b: '#138808', c: 'mix IN' },
+  { id: 'kraftskiva', name: 'Crayfish party (Sweden)', m: 7, k: 'lantern', a: '#ffd34d', b: '#e2574c', c: 'SE' },
+  { id: 'brazil', name: 'Independence Day (Brazil)', m: 8, k: 'flag', a: '#3a9356', b: '#ffd34d', c: 'BR' },
+  { id: 'midautumn', name: 'Mid-Autumn Festival', m: 8, k: 'mooncake', a: '#e8a91c', b: '#e2574c', c: 'mix CN KR', moves: 1 },
+  { id: 'mexico', name: 'Independence Day (Mexico)', m: 8, k: 'bunting', a: '#3a9356', b: '#e2574c', c: 'mix MX' },
+  { id: 'kanelbulle', name: 'Cinnamon Bun Day', m: 9, k: 'cinnamonBun', a: '#c98a4b', b: '#8a5a33', c: 'SE' },
+  { id: 'thanksca', name: 'Thanksgiving (Canada)', m: 9, k: 'pie', a: '#a0522d', b: '#e8a91c', c: 'CA', moves: 1 },
+  { id: 'halloween', name: 'Halloween', m: 9, k: 'pumpkin', a: '#f08a24', b: '#3a9356', c: 'mix US CA GB' },
+  { id: 'bonfire', name: 'Bonfire Night', m: 10, k: 'bonfire', a: '#f08a24', b: '#ffd34d', c: 'GB' },
+  { id: 'thanksus', name: 'Thanksgiving (US)', m: 10, k: 'pie', a: '#a0522d', b: '#e8a91c', c: 'mix US', moves: 1 },
+  { id: 'childin', name: "Children's Day (India)", m: 10, k: 'balloons', a: '#ff9933', b: '#138808', c: 'IN' },
+  { id: 'solstice', name: 'Winter solstice', m: 11, k: 'starLights', a: '#78a8ec', b: '#e86a92', c: 'mix' },
+  { id: 'lucia', name: 'Lucia Day', m: 11, k: 'candleCrown', a: '#e2574c', b: '#fff', c: 'SE' },
+  { id: 'nye', name: "New Year's Eve", m: 11, k: 'fireworks', a: '#b48be0', b: '#ffd34d', c: '*' },
+  // religious roots: off unless a grown-up adds them
+  { id: 'holi', name: 'Holi', m: 2, k: 'colorSplash', a: '#e86a92', b: '#4f9ed8', rel: 1, moves: 1 },
+  { id: 'eid', name: 'Eid al-Fitr', m: 2, k: 'crescentLantern', a: '#3a9356', b: '#ffd34d', rel: 1, moves: 1 },
+  { id: 'easter', name: 'Easter', m: 3, k: 'easterEggs', a: '#b48be0', b: '#78a8ec', rel: 1, moves: 1 },
+  { id: 'vesak', name: 'Vesak', m: 4, k: 'lotusLantern', a: '#e86a92', b: '#ffc2d4', rel: 1, moves: 1 },
+  { id: 'diwali', name: 'Diwali', m: 10, k: 'diya', a: '#e8a91c', b: '#e2574c', rel: 1, moves: 1 },
+  { id: 'muertos', name: 'Día de Muertos', m: 10, k: 'bouquet', a: '#f08a24', b: '#ffd34d', rel: 1 },
+  { id: 'hanukkah', name: 'Hanukkah', m: 11, k: 'menorah', a: '#4f9ed8', b: '#fff', rel: 1, moves: 1 },
+  { id: 'christmas', name: 'Christmas', m: 11, k: 'christmasTree', a: '#e2574c', b: '#ffd34d', rel: 1 }
+];
+const COUNTRIES = [['mix', 'A mix from around the world'], ['US', 'United States'], ['CA', 'Canada'], ['GB', 'United Kingdom'], ['MX', 'Mexico'], ['BR', 'Brazil'], ['IN', 'India'], ['CN', 'China'], ['JP', 'Japan'], ['KR', 'South Korea'], ['SE', 'Sweden']];
+const PARTY = ['cake', 'balloons', 'gift', 'bunting'];   // birthdays and parties: any month
+const PL_KEY = 'slideRead.planet';
+const PL = (() => { const v = readJSON(PL_KEY, {}), o = v && typeof v === 'object' ? v : {};
+  const spots = Array.from({ length: DSPOTS }, (_, i) => Array.isArray(o.spots) && typeof o.spots[i] === 'string' ? o.spots[i] : null);
+  const ids = a => Array.isArray(a) ? a.filter(x => typeof x === 'string') : [];
+  return { spots, countries: Array.isArray(o.countries) ? o.countries.filter(c => COUNTRIES.some(k => k[0] === c)) : ['mix'], dropped: ids(o.dropped), added: ids(o.added) }; })();
+function savePlanet() { writeJSON(PL_KEY, PL); }
+const holDefault = h => !h.rel && (h.c === '*' || h.c.split(' ').some(c => PL.countries.includes(c)));   // any of the countries the grown-up ticked
+const holOn = h => holDefault(h) ? !PL.dropped.includes(h.id) : PL.added.includes(h.id);
+const dWords = k => k.replace(/[A-Z]/g, c => ' ' + c.toLowerCase());
+// this month's 20
+function decorChoices(m) {
+  const [, a, b, season] = MONTHS[m], out = [], seen = new Set();
+  const add = d => { if (out.length < 20 && !seen.has(d.k + d.a)) { seen.add(d.k + d.a); out.push(d); } };
+  HOL.filter(h => h.m === m && holOn(h)).slice(0, 8).forEach(h => add({ id: 'h:' + h.id, k: h.k, a: h.a, b: h.b, name: h.name, hol: true }));
+  season.slice(0, 5).concat(PARTY, EVERGREEN).forEach(k => add({ id: m + ':' + k, k, a, b, name: dWords(k) }));
+  return out;
+}
+function decorOf(id) {
+  const [m, k] = String(id).split(':');
+  if (m === 'h') { const h = HOL.find(x => x.id === k); return h && ART[h.k] ? { id, k: h.k, a: h.a, b: h.b, name: h.name } : null; }
+  return MONTHS[+m] && ART[k] ? { id, k, a: MONTHS[+m][1], b: MONTHS[+m][2], name: dWords(k) } : null;
+}
+const decorSvg = d => `<svg viewBox="0 0 100 100" aria-hidden="true">${ART[d.k](d.a, d.b)}</svg>`;
+const starCount = () => Object.values(starsByDay()).reduce((a, b) => a + b, 0);
+const picksLeft = () => Math.max(0, Math.floor(starCount() / DECOR_EVERY) - P.picks);
+const ownedDecor = () => P.decor.filter(decorOf);
+// a lesson is under way once she has read a word since she last flew home; a grown-up can open things anyway
+let grownUp = false;
+const inLesson = () => sinceRide().length > 0 && !grownUp;
+
+// the gift: pick 1 of this month's 20
+let giftSel = null, freshDecor = null, decorating = false, spotSel = null;
+function openGift() {
+  if (!picksLeft()) return;
+  const m = new Date().getMonth(), have = new Set(P.decor);
+  giftSel = null; $('giftTake').disabled = true; $('giftName').textContent = '';
+  $('giftGrid').innerHTML = decorChoices(m).map(d => `<button type="button" class="dopt${have.has(d.id) ? ' have' : ''}${d.hol ? ' hol' : ''}" data-id="${d.id}" data-name="${escH(d.name)}" aria-label="${escH(d.name)}${have.has(d.id) ? ', you have this one' : ''}"${have.has(d.id) ? ' disabled' : ''}>${decorSvg(d)}</button>`).join('');
+  $('giftCover').hidden = false; $('giftCover').querySelector('.card').scrollTop = 0;
+}
+$('giftGrid').addEventListener('click', e => {
+  const b = e.target.closest('.dopt'); if (!b || b.disabled) return;
+  giftSel = b.dataset.id; $('giftGrid').querySelectorAll('.dopt').forEach(x => x.classList.toggle('sel', x === b));
+  $('giftTake').disabled = false; $('giftName').textContent = b.dataset.name;
+});
+$('giftTake').addEventListener('click', () => {
+  if (!giftSel || !picksLeft()) return;
+  mine.decor = [...(mine.decor || []), giftSel]; saveProgress();   // saved before anything else happens
+  const k = PL.spots.indexOf(null); if (k >= 0) { PL.spots[k] = giftSel; savePlanet(); }
+  freshDecor = giftSel; giftSel = null;
+  $('giftCover').hidden = true; updateGiftBtn();
+  spaceT0 = performance.now(); spaceView = 0; $('spaceCover').hidden = false; cancelAnimationFrame(spaceRaf); renderSpace();   // straight to her planet: it plops on
+});
+$('giftLater').addEventListener('click', () => { $('giftCover').hidden = true; });
+$('giftBtn').addEventListener('click', openGift);
+function updateGiftBtn() { $('giftBtn').hidden = !picksLeft(); }
+
+// on her first planet: the decorations she placed stand in the row, spread among the aliens; decorating shows the 5 spots alone
+function decorRow(aliens) {
+  const spots = PL.spots.map((id, k) => ({ spot: k, d: id && P.decor.includes(id) ? decorOf(id) : null }));
+  if (decorating) return spots;
+  const f = spots.filter(x => x.d), out = aliens.slice();
+  f.forEach((x, i) => out.splice(Math.round((i + 1) * aliens.length / (f.length + 1)) + i, 0, x));
+  return out;
+}
+function decorAt(it, cx, top, size) {
+  const ds = size * (decorating ? 0.85 : 1), d = it.d;
+  return (decorating ? `<rect class="dspot${spotSel === it.spot ? ' on' : ''}" data-k="${it.spot}" x="${cx - ds * .58}" y="${top + 4 - ds * 1.14}" width="${ds * 1.16}" height="${ds * 1.16}" rx="${ds * .14}"/>` : '')
+    + (d ? `<svg class="decor${freshDecor === d.id ? ' pop' : ''}" x="${cx - ds / 2}" y="${top + 6 - ds}" width="${ds}" height="${ds}" viewBox="0 0 100 100" overflow="visible" pointer-events="none">${ART[d.k](d.a, d.b)}</svg>` : '');
+}
+function showDecorUi() {
+  const home = !$('spaceCover').hidden && spaceView === 0;
+  $('decBtn').hidden = !home || decorating || inLesson() || !ownedDecor().length;
+  $('spaceGift').hidden = !home || decorating || inLesson() || !picksLeft();
+  $('decTray').hidden = !home || !decorating;
+  $('spaceCover').classList.toggle('decorating', home && decorating);
+  if (!home || !decorating) return;
+  $('decTitle').textContent = spotSel === null ? 'Tap a spot' : 'What goes there?';
+  $('decStrip').innerHTML = spotSel === null ? '' : `<button type="button" class="dopt" data-id=""><span class="none">Empty</span></button>`
+    + ownedDecor().map(id => { const d = decorOf(id); return `<button type="button" class="dopt${PL.spots.includes(id) ? ' on' : ''}" data-id="${id}" aria-label="${escH(d.name)}">${decorSvg(d)}</button>`; }).join('');
+}
+function startDecorating() { decorating = true; spotSel = null; renderSpace(); }   // a different row: start it fresh
+function stopDecorating() { decorating = false; spotSel = null; if (!$('spaceCover').hidden) renderSpace(); }
+$('decBtn').addEventListener('click', startDecorating);
+$('decDone').addEventListener('click', stopDecorating);
+$('spaceGift').addEventListener('click', openGift);
+$('decStrip').addEventListener('click', e => {
+  const b = e.target.closest('.dopt'); if (!b || spotSel === null) return;
+  const id = b.dataset.id || null;
+  if (id) { const was = PL.spots.indexOf(id); if (was >= 0) PL.spots[was] = PL.spots[spotSel]; }   // moving one: the two spots swap
+  PL.spots[spotSel] = id; savePlanet(); freshDecor = id; spotSel = null;
+  const s = land ? land.spin : 0; renderSpace(); setSpin(s);
+});
+function pickSpot(k) { spotSel = spotSel === k ? null : k; const s = land ? land.spin : 0; renderSpace(); setSpin(s); }
+
+// grown-ups: which holidays, and opening the collection or the planet mid-lesson
+function renderHolidays() {
+  $('holCountries').querySelectorAll('input').forEach(i => { i.checked = PL.countries.includes(i.value); });
+  const row = h => `<label class="hol-row"><input type="checkbox" data-id="${h.id}"${holOn(h) ? ' checked' : ''}><svg viewBox="0 0 100 100" aria-hidden="true">${ART[h.k](h.a, h.b)}</svg><span>${h.name}<small>${MONTHS[h.m][0]}${h.moves ? ' (the date moves)' : ''}${h.rel ? ', religious' : ''}</small></span></label>`;
+  $('holOn').innerHTML = HOL.filter(holDefault).map(row).join('');
+  $('holAdd').innerHTML = HOL.filter(h => !holDefault(h)).sort((x, y) => (x.rel ? 1 : 0) - (y.rel ? 1 : 0) || x.m - y.m).map(row).join('');
+}
+$('holCountries').innerHTML = COUNTRIES.map(([v, n]) => `<label class="hol-c"><input type="checkbox" value="${v}"> ${n}</label>`).join('');
+$('holCountries').addEventListener('change', e => { const v = e.target.value; PL.countries = PL.countries.filter(c => c !== v).concat(e.target.checked ? [v] : []); savePlanet(); renderHolidays(); });
+$('holLists').addEventListener('change', e => {
+  if (e.target.closest('#holCountries')) return;
+  const id = e.target.dataset && e.target.dataset.id, h = id && HOL.find(x => x.id === id); if (!h) return;
+  const list = holDefault(h) ? 'dropped' : 'added', want = holDefault(h) ? !e.target.checked : e.target.checked;
+  PL[list] = PL[list].filter(x => x !== id).concat(want ? [id] : []); savePlanet();
+});
+$('nowAliens').addEventListener('click', () => { grownUp = true; closeSheet(); openMine(); });
+$('nowDecor').addEventListener('click', () => { grownUp = true; closeSheet(); spaceT0 = performance.now(); spaceView = 0; decorating = !!ownedDecor().length; spotSel = null; $('spaceCover').hidden = false; cancelAnimationFrame(spaceRaf); renderSpace(); });
 
 // ---------- moving progress to another device (and back, as a backup) ----------
 // The link carries every record this device knows (its own, other devices', the old shared one) after "#p=".
@@ -3345,7 +3711,9 @@ function cleanRec(x) {
   const n = v => Math.max(0, Math.floor(+v || 0)), map = m => { const o = {}; if (m && typeof m === 'object') Object.entries(m).forEach(([k, v]) => { if (/^[a-z]{1,20}$/i.test(k) && n(v)) o[k] = n(v); }); return o; };
   return { words: n(x.words), real: n(x.real), made: n(x.made), trick: n(x.trick), earned: map(x.earned), spent: map(x.spent),
     golden: Array.isArray(x.golden) ? x.golden.filter(g => typeof g === 'string' && /^[a-z]{1,20}$/i.test(g)) : [], updated: n(x.updated),
-    days: (() => { const o = {}; if (x.days && typeof x.days === 'object') Object.entries(x.days).forEach(([d, v]) => { if (/^\d{4}-\d{1,2}-\d{1,2}$/.test(d) && n(v)) o[d] = n(v); }); return o; })() };
+    days: (() => { const o = {}; if (x.days && typeof x.days === 'object') Object.entries(x.days).forEach(([d, v]) => { if (/^\d{4}-\d{1,2}-\d{1,2}$/.test(d) && n(v)) o[d] = n(v); }); return o; })(),
+    goals: (() => { const o = {}; if (x.goals && typeof x.goals === 'object') Object.entries(x.goals).forEach(([d, v]) => { if (/^\d{4}-\d{1,2}-\d{1,2}$/.test(d) && n(v)) o[d] = Math.min(n(v), 100); }); return o; })(),
+    decor: Array.isArray(x.decor) ? x.decor.filter(d => typeof d === 'string' && /^(h|\d{1,2}):[a-z]{1,20}$/i.test(d)).slice(0, 2000) : [] };
 }
 // what the link would add here: records that are new or newer than what this device has
 function incoming(p) {

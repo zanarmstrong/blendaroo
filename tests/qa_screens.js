@@ -27,7 +27,7 @@ const { ok, HTTP, ROOT } = require('./qa_helpers');
   ok('Settings: Escape closes', await pg.evaluate(() => $('sheet').hidden));
   await pg.click('#gearBtn'); await pg.waitForTimeout(150); await pg.mouse.click(10, 400); await pg.waitForTimeout(150);
   ok('Settings: a tap outside the card closes (computer)', await pg.evaluate(() => $('sheet').hidden));
-  ok('Settings has its groups', (await pg.evaluate(() => [...document.querySelectorAll('#panel .grp > h3')].map(h => h.textContent))).join() === 'Reading,Look and sound,Progress,Your own word lists,About');
+  ok('Settings has its groups', (await pg.evaluate(() => [...document.querySelectorAll('#panel .grp > h3')].map(h => h.textContent))).join() === 'Reading,Look and sound,Progress,Her planet,Your own word lists,About');
   // collection: ✕
   await pg.click('#mineBtn'); await pg.waitForTimeout(150); await pg.click('#mineCover .x-btn'); await pg.waitForTimeout(150);
   ok('collection: ✕ closes', !(await shown(pg, 'mineCover')));
