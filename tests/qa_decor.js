@@ -67,6 +67,24 @@ const twoOldDays = () => { mine.days = { '2026-1-1': 20, '2026-1-2': 20 }; saveP
   ok('Done: back to her planet with both standing', !r.tray && r.spots === 0 && r.shown === 2, JSON.stringify(r));
   await pg.click('#spaceBack'); await pg.waitForTimeout(100); await pg.click('#spaceBack'); await pg.waitForTimeout(100);
   ok('back, back: from her planet to the solar system to the card', await pg.evaluate(() => $('spaceCover').hidden && !$('rideCard').hidden));
+  // her solar system: decorations on her planet when zoomed out; a tap on a tracker explains it; My collection from here
+  await pg.evaluate(() => openSpace()); await pg.waitForTimeout(200);
+  r = await pg.evaluate(() => ({ decor: document.querySelectorAll('#spaceSvg .orbit .decor').length, meters: document.querySelectorAll('#spaceMeters .meter').length, mine: !$('spaceMine').hidden }));
+  ok('zoomed out: her decorations stand on her planet, and My collection is there', r.decor === 2 && r.mine, JSON.stringify(r));
+  for (const m of ['planet', 'ship', 'star', 'gift']) {
+    await pg.click(`#spaceMeters .meter[data-m="${m}"]`); await pg.waitForTimeout(80);
+    const t = await pg.evaluate(() => ({ open: !$('meterInfo').hidden, text: $('meterText').textContent, go: $('meterGo').hidden ? '' : $('meterGo').textContent }));
+    ok(`tapping the ${m} tracker says what it counts`, t.open && t.text.length > 30, JSON.stringify(t));
+  }
+  await pg.screenshot({ path: OUT + '/decor_meter_info_390x844.png' });
+  await pg.click('#spaceMeters .meter[data-m="planet"]'); await pg.waitForTimeout(80); await pg.click('#meterGo'); await pg.waitForTimeout(150);
+  r = await pg.evaluate(() => { const c = $('mineCover'), top = document.elementFromPoint(innerWidth / 2, 200); return { mine: !c.hidden, space: !$('spaceCover').hidden, onTop: c.contains(top), ride: !$('rideCover').hidden }; });
+  ok('planet tracker → Trade aliens: My collection opens, on top of the ride card', r.mine && !r.space && r.onTop && r.ride, JSON.stringify(r));
+  await pg.click('#spaceBtn'); await pg.waitForTimeout(150);
+  ok('and My solar system goes back over it', await pg.evaluate(() => !$('spaceCover').hidden && document.elementFromPoint(innerWidth / 2, 300).closest('#spaceCover') !== null));
+  await pg.click('#spaceMine'); await pg.waitForTimeout(150);
+  ok('My collection button in the solar system', await pg.evaluate(() => !$('mineCover').hidden && $('spaceCover').hidden));
+  await pg.evaluate(() => { $('mineCover').hidden = true; });
   // during a lesson the collection waits; a grown-up can open it, or decorating, from Settings
   await pg.click('#moreBtn'); await pg.waitForTimeout(150);
   await pg.evaluate(async () => { win(); await new Promise(r => setTimeout(r, 50)); $('nextBtn').click(); });

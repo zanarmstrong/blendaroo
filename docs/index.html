@@ -262,6 +262,11 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px s
 .space-back { position: absolute; top: max(12px, env(safe-area-inset-top)); left: 12px; width: 64px; height: 48px; border-radius: 24px; border: 2px solid #ffffff40;
   background: #ffffff18; color: #fff; font-size: 1.4rem; display: grid; place-items: center; cursor: pointer; }
 .space-meters { position: absolute; left: 0; right: 0; bottom: max(14px, env(safe-area-inset-bottom)); display: flex; justify-content: center; gap: 14px; flex-wrap: wrap; padding: 0 12px; pointer-events: none; }
+.space-meters .meter { pointer-events: auto; border: 0; color: inherit; cursor: pointer; }   /* a tap says what it counts */
+.meter-info { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(max(14px, env(safe-area-inset-bottom)) + 120px); width: min(440px, calc(100% - 24px)); box-sizing: border-box;
+  background: var(--card); color: var(--ink); border-radius: 18px; padding: 12px 16px; display: grid; gap: 8px; justify-items: center; text-align: center; box-shadow: 0 8px 24px #0007; }
+.meter-info[hidden] { display: none; }
+.meter-info p { margin: 0; font: 600 1rem/1.4 var(--f-ui); }
 .meter { display: flex; align-items: center; gap: 8px; background: #ffffff14; border-radius: 999px; padding: 6px 14px 6px 10px; font: 700 .95rem var(--f-ui); }
 .meter .ic { font-size: 1.4rem; }
 .meter .bar { width: 90px; height: 10px; border-radius: 6px; background: #ffffff26; overflow: hidden; }
@@ -352,7 +357,7 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px s
 .lock-tip[hidden] { display: none; }
 .tbtn.mine.nope { animation: nope .4s; }
 @keyframes nope { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
-#giftCover { z-index: 9; }   /* over the ride card and the solar system */
+#giftCover { z-index: 10; }   /* over the ride card and the solar system */
 .card.gift-card { width: min(640px, 100%); gap: 10px; }
 .gift-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; width: 100%; }
 .dopt { aspect-ratio: 1; border-radius: 16px; border: 2px solid var(--groove); background: var(--paper); display: grid; place-items: center; padding: 4px; position: relative; cursor: pointer; color: var(--ink); }
@@ -365,7 +370,10 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px s
 @media (max-width: 520px) { .gift-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 @media (max-height: 480px) { .dec-tray { grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; padding: 8px 12px; } .dec-tray h2 { font-size: 1rem; } .dec-strip .dopt { flex-basis: 56px; } }
 @media (max-height: 480px) { .gift-grid { grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 5px; } .card.gift-card { width: min(780px, 100%); } }
-.space-tools { position: absolute; top: max(12px, env(safe-area-inset-top)); right: 12px; display: flex; gap: 8px; }
+.space-tools { position: absolute; top: max(12px, env(safe-area-inset-top)); right: 12px; left: 96px; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; pointer-events: none; }
+.space-tools .btn { pointer-events: auto; }
+/* stacking: the collection opens over the ride card (from her solar system), the solar system and the trade's beam over the collection */
+#mineCover { z-index: 8; } .space { z-index: 9; } #beamCover { z-index: 9; }
 .space-tools .btn { min-height: 48px; }
 .space-tools .btn:not(.gold) { background: #ffffff18; border-color: #ffffff40; color: #fff; }
 .space-tools .btn[hidden] { display: none; }
@@ -1053,10 +1061,11 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px s
   <svg class="space-svg" id="spaceSvg" viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid meet" role="img" aria-label="My solar system"></svg>
   <button class="space-back" type="button" id="spaceBack" aria-label="Back"><svg viewBox="0 0 48 32" width="1.6em" height="1.07em" aria-hidden="true"><path d="M44 16H10M21 5L9 16l12 11" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   <div class="space-meters" id="spaceMeters"></div>
+  <div class="meter-info" id="meterInfo" hidden role="status"><p id="meterText"></p><button class="btn" type="button" id="meterGo" hidden></button></div>
   <div class="space-name" id="spaceName" aria-live="polite"></div>
   <button class="spin-btn left" type="button" id="spinL" aria-label="Turn the planet" hidden>‹</button>
   <button class="spin-btn right" type="button" id="spinR" aria-label="Turn the planet" hidden>›</button>
-  <div class="space-tools"><button class="btn gold" type="button" id="spaceGift" hidden><span aria-hidden="true">🎁</span> Pick</button><button class="btn" type="button" id="decBtn" hidden><span aria-hidden="true">🎨</span> Decorate</button></div>
+  <div class="space-tools"><button class="btn" type="button" id="spaceMine"><span aria-hidden="true">👾</span> My collection</button><button class="btn gold" type="button" id="spaceGift" hidden><span aria-hidden="true">🎁</span> Pick</button><button class="btn" type="button" id="decBtn" hidden><span aria-hidden="true">🎨</span> Decorate</button></div>
   <div class="dec-tray" id="decTray" hidden>
     <h2 id="decTitle">Tap a spot</h2>
     <div class="dec-strip" id="decStrip"></div>
@@ -3244,7 +3253,7 @@ function ringOf(items, cx, cy, r, size, maxRings) {
   while (k < items.length && ring < maxRings) {
     const rr = r + ring * size * 1.05, cap = Math.max(1, Math.floor(2 * Math.PI * rr / (size * 0.95)));
     const n = Math.min(cap, items.length - k);
-    for (let j = 0; j < n; j++, k++) out += `<g transform="rotate(${((j / n) * 360 + ring * 17).toFixed(1)} ${cx} ${cy})">${alienAt(items[k], cx, cy - rr + size * 0.06, size)}</g>`;
+    for (let j = 0; j < n; j++, k++) out += `<g transform="rotate(${((j / n) * 360 + ring * 17).toFixed(1)} ${cx} ${cy})">${items[k].spot !== undefined ? decorAt(items[k], cx, cy - rr + size * 0.06, size * 1.1) : alienAt(items[k], cx, cy - rr + size * 0.06, size)}</g>`;
     ring++;
   }
   if (k < items.length) out += `<text x="${cx}" y="${cy + 6}" text-anchor="middle" font-size="${Math.max(18, r * 0.35)}" font-weight="700" fill="#fff">+${items.length - k}</text>`;
@@ -3273,10 +3282,15 @@ function shipSvg(i) {
     <path d="M-8 6 L-16 20 L-8 16Z M8 6 L16 20 L8 16Z" fill="${fin}" stroke="#1d2740" stroke-width="2" stroke-linejoin="round"/>
     <path class="flame" d="M-5 17 L0 30 L5 17Z" fill="#ffb02e"/></g>`;
 }
-function skyStars() {
-  return Object.entries(starsByDay()).flatMap(([d, c]) => Array.from({ length: Math.min(c, 12) }, (_, i) => [d, P.days[d] || 10, i])).map(([d, w, i]) => { const hh = hash('day' + d + (i ? '#' + i : '')), a = (hh % 3600) / 10 * Math.PI / 180, rr = 455 + (hh >>> 12) % 40;
-    const x = SPV.w / 2 + Math.cos(a) * rr * SPV.sx, y = SPV.h / 2 + Math.sin(a) * rr * SPV.sy;
-    return `<g class="daystar" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})">${dayStar(5 + Math.min(4, w / 15))}</g>`; }).join('');
+function skyStars() {   // scattered across the whole sky, clear of the sun, the back button and the meters; big enough to see on a phone
+  const out = [];
+  Object.entries(starsByDay()).forEach(([d, c]) => { for (let i = 0; i < Math.min(c, 12); i++) {
+    let hh = hash('day' + d + (i ? '#' + i : '')), x, y, k = 0;
+    do { x = 50 + (hh % 1000) / 1000 * (SPV.w - 100); y = 150 + ((hh >>> 10) % 1000) / 1000 * (SPV.h - 420); hh = hash(String(hh)); }
+    while (++k < 8 && Math.hypot(x - SPV.w / 2, y - SPV.h / 2) < 190);
+    out.push(`<g class="daystar" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})">${dayStar(22 + Math.min(6, (P.days[d] || 10) / 10))}</g>`);
+  } });
+  return out.join('');
 }
 // landed on a planet: the same stars, scattered across the sky above the ground (clear of the buttons at the top)
 function skyStarsAbove(top) {
@@ -3313,7 +3327,7 @@ function renderSpace() {
     h += sunBall(cx, cy, sunR);
     for (let i = 0; i < planets; i++)
       h += `<g class="tap orbit" data-view="${i}" data-r="${orbitR(i).toFixed(1)}" data-speed="${(1 / (1 + i * 0.6)).toFixed(3)}" data-phase="${(i * 137.5 + 20) % 360}">
-        <g class="pl">${planetBall(i, 0, 0, pr)}${ringOf(groups[i], 0, 0, pr, size, 2)}</g></g>`;
+        <g class="pl">${planetBall(i, 0, 0, pr)}${ringOf(i === 0 ? decorRow(groups[i]) : groups[i], 0, 0, pr, size, 2)}</g></g>`;   // her decorations stand among the aliens on her first planet
     for (let i = 0; i < Math.min(ships, 24); i++) h += `<g class="ship" data-i="${i}" data-n="${Math.min(ships, 24)}">${shipSvg(i)}</g>`;
   } else {
     // landed: a big planet whose top is the ground, aliens standing along it, big enough to tap
@@ -3347,12 +3361,14 @@ function renderSpace() {
   $('spinL').hidden = $('spinR').hidden = !wide;
   // meters: progress to the next planet and the next spaceship (pictures first; numbers for the grown-up)
   const toPlanet = PLANET_EVERY - (P.golden.length % PLANET_EVERY), toShip = SHIP_EVERY - (P.trick % SHIP_EVERY);
+  const sc = starCount();
   $('spaceMeters').innerHTML = spaceView === null
-    ? `<div class="meter" title="${toPlanet} more golden alien${toPlanet === 1 ? '' : 's'} for a new planet"><span class="ic" aria-hidden="true">🪐</span><span class="bar"><i style="width:${100 * (P.golden.length % PLANET_EVERY) / PLANET_EVERY}%"></i></span>${P.golden.length % PLANET_EVERY}/${PLANET_EVERY}</div>`
-    + `<div class="meter" title="${toShip} more heart words for a new spaceship"><span class="ic" aria-hidden="true">🚀</span><span class="bar"><i style="width:${100 * (P.trick % SHIP_EVERY) / SHIP_EVERY}%"></i></span>${P.trick % SHIP_EVERY}/${SHIP_EVERY}</div>`
-    + (starCount() ? `<div class="meter" title="${pl(starCount(), 'star')}: one for each goal finished"><span class="ic" aria-hidden="true">⭐</span>${starCount()}</div>` : '')
-    + (starCount() ? `<div class="meter" title="${DECOR_EVERY - starCount() % DECOR_EVERY} more star${DECOR_EVERY - starCount() % DECOR_EVERY === 1 ? '' : 's'} for a new decoration"><span class="ic" aria-hidden="true">🎁</span><span class="bar"><i style="width:${(100 * (starCount() % DECOR_EVERY) / DECOR_EVERY).toFixed(0)}%"></i></span>${starCount() % DECOR_EVERY}/${DECOR_EVERY}</div>` : '')
+    ? `<button type="button" class="meter" data-m="planet" aria-label="Planets: ${P.golden.length % PLANET_EVERY} of ${PLANET_EVERY} golden aliens"><span class="ic" aria-hidden="true">🪐</span><span class="bar"><i style="width:${100 * (P.golden.length % PLANET_EVERY) / PLANET_EVERY}%"></i></span>${P.golden.length % PLANET_EVERY}/${PLANET_EVERY}</button>`
+    + `<button type="button" class="meter" data-m="ship" aria-label="Spaceships: ${P.trick % SHIP_EVERY} of ${SHIP_EVERY} heart words"><span class="ic" aria-hidden="true">🚀</span><span class="bar"><i style="width:${100 * (P.trick % SHIP_EVERY) / SHIP_EVERY}%"></i></span>${P.trick % SHIP_EVERY}/${SHIP_EVERY}</button>`
+    + (sc ? `<button type="button" class="meter" data-m="star" aria-label="${pl(sc, 'star')}"><span class="ic" aria-hidden="true">⭐</span>${sc}</button>` : '')
+    + (sc ? `<button type="button" class="meter" data-m="gift" aria-label="Decorations: ${sc % DECOR_EVERY} of ${DECOR_EVERY} stars"><span class="ic" aria-hidden="true">🎁</span><span class="bar"><i style="width:${(100 * (sc % DECOR_EVERY) / DECOR_EVERY).toFixed(0)}%"></i></span>${sc % DECOR_EVERY}/${DECOR_EVERY}</button>` : '')
     : '';
+  $('meterInfo').hidden = true;
   $('spaceCover').classList.toggle('landed', spaceView !== null);
   if (land) {   // start with the first aliens in view (her golden ones come first); a short row just sits in the middle
     const view = (SPV.w * 0.9) / land.R * 180 / Math.PI;
@@ -3654,6 +3670,7 @@ function showDecorUi() {
   const home = !$('spaceCover').hidden && spaceView === 0;
   $('decBtn').hidden = !home || decorating || inLesson() || !ownedDecor().length;
   $('spaceGift').hidden = !home || decorating || inLesson() || !picksLeft();
+  $('spaceMine').hidden = decorating;
   $('decTray').hidden = !home || !decorating;
   $('spaceCover').classList.toggle('decorating', home && decorating);
   if (!home || !decorating) return;
@@ -3666,6 +3683,27 @@ function stopDecorating() { decorating = false; spotSel = null; if (!$('spaceCov
 $('decBtn').addEventListener('click', startDecorating);
 $('decDone').addEventListener('click', stopDecorating);
 $('spaceGift').addEventListener('click', openGift);
+// her collection, from her solar system: always (the solar system is only reachable when a lesson isn't under way, or by a grown-up)
+$('spaceMine').addEventListener('click', () => { closeSpace(); openMine(); });
+// a tap on a tracker: what she has done, and what adds up to the next one
+$('spaceMeters').addEventListener('click', e => {
+  const m = e.target.closest('.meter'); if (!m) return;
+  const box = $('meterInfo'), go = $('meterGo'), sc = starCount();
+  if (!box.hidden && box.dataset.m === m.dataset.m) { box.hidden = true; return; }
+  const toPlanet = PLANET_EVERY - (P.golden.length % PLANET_EVERY), toShip = SHIP_EVERY - (P.trick % SHIP_EVERY), toGift = DECOR_EVERY - sc % DECOR_EVERY;
+  const T = {
+    planet: [`🪐 You have ${pl(P.golden.length, 'golden alien')}. Every ${PLANET_EVERY} golden aliens bring a new planet: ${toPlanet} more for the next one. Make a golden alien by trading 10 aliens in My collection.`, 'Trade aliens'],
+    ship: [`🚀 You have read ${pl(P.trick, 'heart word')}. Every ${SHIP_EVERY} heart words bring a new spaceship: ${toShip} more for the next one.`, ''],
+    star: [`⭐ You have ${pl(sc, 'star')}. You get a star each time you finish a goal and fly home.`, ''],
+    gift: [picksLeft() ? `🎁 You have a decoration to pick! Every ${DECOR_EVERY} stars, you pick one for your planet.` : `🎁 ${sc % DECOR_EVERY} of ${DECOR_EVERY} stars. Every ${DECOR_EVERY} stars, you pick a new decoration for your planet: ${pl(toGift, 'star')} to go.`, picksLeft() ? 'Pick one' : '']
+  }[m.dataset.m];
+  if (!T) return;
+  $('meterText').textContent = T[0]; go.textContent = T[1]; go.hidden = !T[1]; go.dataset.m = m.dataset.m;
+  box.style.bottom = (innerHeight - $('spaceMeters').getBoundingClientRect().top + 10).toFixed(0) + 'px';   // just above the trackers, however they wrap
+  box.dataset.m = m.dataset.m; box.hidden = false;
+});
+$('meterGo').addEventListener('click', () => { const m = $('meterGo').dataset.m; $('meterInfo').hidden = true;
+  if (m === 'planet') { closeSpace(); openMine(); } else if (m === 'gift') openGift(); });
 $('decStrip').addEventListener('click', e => {
   const b = e.target.closest('.dopt'); if (!b || spotSel === null) return;
   const id = b.dataset.id || null;
