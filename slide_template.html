@@ -268,6 +268,7 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px s
 .pile .sel { position: absolute; top: 4px; left: 6px; min-width: 26px; padding: 0 6px; border-radius: 13px; background: var(--gold);
   color: var(--bead-ink); font-weight: 800; font-size: .95rem; }
 .pile.picked { border-color: var(--gold); }
+.pile.used { opacity: .4; }   /* already traded for a golden alien: kept, but not tradeable again */
 .picking .pile { cursor: pointer; }
 .gold-shelf .pile { background: color-mix(in srgb, var(--gold) 18%, var(--paper)); }
 .gold-shelf .pile svg { width: 84px; height: 100px; }
@@ -2919,13 +2920,13 @@ function otherRecords() {
   if (base) delete all.base;                  // the old shared record is already counted as base
   return all;
 }
-let P = { words: 0, real: 0, made: 0, trick: 0, aliens: {}, golden: [], days: {}, decor: [], picks: 0, goals: {} };
+let P = { words: 0, real: 0, made: 0, trick: 0, aliens: {}, all: {}, golden: [], days: {}, decor: [], picks: 0, goals: {} };
 function recompute() {
-  const t = { words: 0, real: 0, made: 0, trick: 0, aliens: {}, golden: [], days: {}, decor: [], picks: 0, goals: {} };
+  const t = { words: 0, real: 0, made: 0, trick: 0, aliens: {}, all: {}, golden: [], days: {}, decor: [], picks: 0, goals: {} };   // all: every alien she collected (a trade keeps them); aliens: not traded yet
   const add = (r, earnedKey) => {
     if (!r) return;
     ['words', 'real', 'made', 'trick'].forEach(k => { t[k] += +r[k] || 0; });
-    Object.entries(r[earnedKey] || {}).forEach(([n, c]) => { t.aliens[n] = (t.aliens[n] || 0) + (+c || 0); });
+    Object.entries(r[earnedKey] || {}).forEach(([n, c]) => { t.aliens[n] = (t.aliens[n] || 0) + (+c || 0); t.all[n] = (t.all[n] || 0) + (+c || 0); });
     Object.entries(r.spent || {}).forEach(([n, c]) => { t.aliens[n] = (t.aliens[n] || 0) - (+c || 0); });
     (r.golden || []).forEach(g => t.golden.push(g));
     Object.entries(r.days || {}).forEach(([d, w]) => { t.days[d] = (t.days[d] || 0) + (+w || 0); });
@@ -2939,7 +2940,8 @@ function recompute() {
   P = t;
 }
 recompute();
-function alienTotal() { return Object.values(P.aliens).reduce((a, b) => a + b, 0); }
+function alienTotal() { return Object.values(P.aliens).reduce((a, b) => a + b, 0); }   // ready to trade
+function alienCount() { return Object.values(P.all).reduce((a, b) => a + (b > 0 ? b : 0), 0); }   // all she has
 function saveProgress() {
   mine.updated = Date.now();
   writeJSON(REC_KEY, mine);
@@ -2956,7 +2958,7 @@ function recordWord(c) {
   saveProgress();
 }
 function updateMineBtn() {
-  const names = Object.keys(P.aliens);
+  const names = Object.keys(P.all);
   const face = P.golden.length ? P.golden[P.golden.length - 1] : names[names.length - 1];
   $('mineIc').innerHTML = creatureSvg(face || 'blendaroo', P.golden.length > 0);   // a faded placeholder alien until the first one is earned
   $('mineIc').classList.toggle('ph', !face);
@@ -2966,26 +2968,26 @@ function updateMineBtn() {
 let picking = false, picked = {};
 function pickedCount() { return Object.values(picked).reduce((a, b) => a + b, 0); }
 function pileHtml(name, count, golden) {
-  const sel = picked[name] || 0;
-  return `<button type="button" class="pile${sel ? ' picked' : ''}" data-name="${name}"${golden ? ' disabled' : ''}>
+  const sel = picked[name] || 0, used = !golden && picking && !(P.aliens[name] > 0);   // all of this pile already went into golden aliens: it stays, but can't be traded again
+  return `<button type="button" class="pile${sel ? ' picked' : ''}${used ? ' used' : ''}" data-name="${name}"${golden || used ? ' disabled' : ''}>
     ${count > 1 ? `<span class="ct">×${count}</span>` : ''}${sel ? `<span class="sel">${sel}</span>` : ''}
     ${dancingSvg(name, golden)}<span class="nm">${name}</span></button>`;
 }
 function renderMine() {
   $('stTotal').textContent = P.words; $('stReal').textContent = P.real; $('stMade').textContent = P.made; $('stTrick').textContent = P.trick;
   const total = alienTotal();
-  $('alienHead').textContent = pl(total, 'alien');
+  $('alienHead').textContent = pl(alienCount(), 'alien');
   $('goldHead').textContent = pl(P.golden.length, 'golden alien');
   $('goldShelf').hidden = P.golden.length === 0;
   const gcount = {}; P.golden.forEach(n => gcount[n] = (gcount[n] || 0) + 1);
   $('goldGrid').innerHTML = Object.entries(gcount).reverse().map(([n, c]) => pileHtml(n, c, true)).join('');
-  const piles = Object.entries(P.aliens).filter(([, c]) => c > 0);
+  const piles = Object.entries(P.all).filter(([, c]) => c > 0);
   $('alienGrid').innerHTML = piles.length ? piles.reverse().map(([n, c]) => pileHtml(n, c, false)).join('')
     : '<p class="empty-note">Read made-up words to collect aliens.</p>';
   $('alienGrid').classList.toggle('picking', picking);
   const n = pickedCount();
   $('tradeNote').textContent = picking ? `Tap aliens to pick 10 to trade. Picked ${n} of 10.`
-    : total >= 10 ? 'You can trade 10 aliens for a golden alien!' : `Collect ${10 - total} more to trade for a golden alien.`;
+    : total >= 10 ? 'You can trade 10 aliens for a golden alien! You keep them too.' : `Collect ${10 - total} more to trade for a golden alien.`;
   $('tradeBtn').hidden = picking || total < 10;   // the note above says how many more to collect
   $('tradeCancel').hidden = !picking; $('tradeGo').hidden = !picking; $('tradeGo').disabled = n !== 10;
 }
@@ -3023,7 +3025,7 @@ $('alienGrid').addEventListener('click', e => {
   renderMine();
 });
 function goldenName() {
-  const pool = DATA_U.flatMap(u => u.made).filter(n => !P.golden.includes(n) && !(n in P.aliens));
+  const pool = DATA_U.flatMap(u => u.made).filter(n => !P.golden.includes(n) && !(n in P.all));
   return pool.length ? pool[Math.floor(Math.random() * pool.length)] : 'zorbo';
 }
 $('tradeGo').addEventListener('click', () => {
@@ -3193,13 +3195,13 @@ function spaceCounts() {
 function planetGroups(nPlanets) {
   const groups = Array.from({ length: nPlanets }, () => []);
   P.golden.forEach((n, i) => groups[Math.min(Math.floor(i / PLANET_EVERY), nPlanets - 1)].push({ n, g: true }));
-  const names = Object.keys(P.aliens), per = Math.ceil(names.length / nPlanets) || 0;
+  const names = Object.keys(P.all), per = Math.ceil(names.length / nPlanets) || 0;   // traded ones stay on their planet
   names.forEach((n, i) => groups[Math.min(Math.floor(i / per), nPlanets - 1)].push({ n, g: false }));
   return groups;
 }
 // one alien, feet at (x, y), standing up out of the page
 function alienAt(it, x, y, size) {
-  const s = it.g ? size * 1.12 : size, svg = creatureSvg(it.n, it.g);
+  const s = it.g ? size * 1.12 : size, svg = dancingSvg(it.n, it.g);   // a tap makes it do its move
   const h = it.g ? s * 164 / 120 : s * 130 / 120;
   return `<g class="alien" data-name="${it.n}">` + svg.replace('<svg ', `<svg x="${(x - s / 2).toFixed(1)}" y="${(y - h + s * 0.02).toFixed(1)}" width="${s.toFixed(1)}" height="${h.toFixed(1)}" `) + '</g>';
 }
@@ -3243,6 +3245,13 @@ function skyStars() {
     const x = SPV.w / 2 + Math.cos(a) * rr * SPV.sx, y = SPV.h / 2 + Math.sin(a) * rr * SPV.sy;
     return `<g class="daystar" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})">${dayStar(5 + Math.min(4, w / 15))}</g>`; }).join('');
 }
+// landed on a planet: the same stars, scattered across the sky above the ground (clear of the buttons at the top)
+function skyStarsAbove(top) {
+  const y0 = 150, y1 = Math.max(y0 + 60, top - 330);
+  return Object.entries(starsByDay()).flatMap(([d, c]) => Array.from({ length: Math.min(c, 12) }, (_, i) => [d, P.days[d] || 10, i])).map(([d, w, i]) => { const hh = hash('day' + d + (i ? '#' + i : ''));
+    const x = 40 + (hh % 1000) / 1000 * (SPV.w - 80), y = y0 + ((hh >>> 10) % 1000) / 1000 * (y1 - y0);
+    return `<g class="daystar" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})">${dayStar(8 + Math.min(5, w / 12))}</g>`; }).join('');
+}
 function stars() {
   let s = '', seed = 7;
   const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -3282,6 +3291,7 @@ function renderSpace() {
     const step = spacing / R * 180 / Math.PI, full = n * step >= 360 - step;
     const span = (n - 1) * step;
     land = { pcx: cx, pcy: top + R, R, step, n, spin: 0, full, min: -span / 2, max: span / 2 };
+    h += skyStarsAbove(top);   // her stars in the sky over her planet
     h += planetFill(spaceView)
       + `<circle cx="${cx}" cy="${top + R}" r="${R + 26}" fill="${PLANET_LOOKS[spaceView % PLANET_LOOKS.length][0]}" opacity=".18"/>`   // a little atmosphere
       + `<g id="spin">`
@@ -3377,7 +3387,7 @@ $('spaceSvg').addEventListener('click', e => {
   const sp = e.target.closest('.dspot'); if (sp && decorating) { pickSpot(+sp.dataset.k); return; }
   const al = e.target.closest('.alien');
   if (al && spaceView !== null) {   // landed: a tapped alien hops and shows its name
-    const svg = al.querySelector('svg'); svg.classList.remove('pop'); void svg.getBoundingClientRect(); svg.classList.add('pop');
+    if (stillMotion()) { const svg = al.querySelector('svg'); svg.classList.remove('pop'); void svg.getBoundingClientRect(); svg.classList.add('pop'); } else dance(al);   // its own move
     const nm = $('spaceName'); nm.textContent = al.dataset.name; nm.classList.add('show');   // its name: one more made-up word to read
     clearTimeout(nm._t); nm._t = setTimeout(() => nm.classList.remove('show'), 2200);
     return;
