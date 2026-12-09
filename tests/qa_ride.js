@@ -72,9 +72,20 @@ async function toGoal(pg) {
   await pg.click('#tradeGo'); await pg.waitForTimeout(2500);
   r = await pg.evaluate(() => ({ beam: !$('beamCover').hidden, golden: P.golden.length }));
   ok('trade: the ship beams them up, and the golden alien is saved at once', r.beam && r.golden === 1, JSON.stringify(r));
+  r = await pg.evaluate(() => ({ all: Object.keys(P.all).length, left: alienTotal(), count: alienCount(), onPlanet: planetGroups(1)[0].filter(x => !x.g).length }));
+  ok('after the trade she keeps the 10 aliens (in her collection and on her planet), but they are not tradeable again', r.left === r.count - 10 && r.count >= 10 && r.onPlanet === r.all && r.all >= 1, JSON.stringify(r));
   await pg.screenshot({ path: OUT + '/beam_390x844.png' });
   await pg.mouse.click(50, 50); await pg.waitForTimeout(200);
   ok('a tap ends the beam scene: back to the collection', await pg.evaluate(() => $('beamCover').hidden && !$('mineCover').hidden));
+  r = await pg.evaluate(() => ({ piles: document.querySelectorAll('#alienGrid .pile').length, head: $('alienHead').textContent }));
+  ok('the collection still shows the traded aliens', r.piles >= 1 && /^1\d alien/.test(r.head), JSON.stringify(r));
+  await pg.evaluate(() => { picking = true; renderMine(); });
+  ok('trading again: the traded ones are greyed and cannot be picked', await pg.evaluate(() => (() => { const ps = [...document.querySelectorAll('#alienGrid .pile')], used = ps.filter(p => !(P.aliens[p.dataset.name] > 0)); return used.length > 0 && used.every(p => p.disabled && p.classList.contains('used')) && ps.filter(p => P.aliens[p.dataset.name] > 0).every(p => !p.disabled); })()));
+  await pg.evaluate(() => { picking = false; $('mineCover').hidden = true; spaceView = 0; $('spaceCover').hidden = false; renderSpace(); });
+  await pg.waitForTimeout(200);
+  r = await pg.evaluate(() => { const a = document.querySelector('#spaceSvg .alien'); a.dispatchEvent(new MouseEvent('click', { bubbles: true })); return { go: a.classList.contains('go'), mv: !!a.querySelector('.mv') }; });
+  ok('on her planet, a tapped alien does its move', r.go && r.mv, JSON.stringify(r));
+  await pg.evaluate(() => closeSpace());
   await ctx.close();
   // All done and Next lesson, from the card
   ({ ctx, pg } = await fresh(b, 1180, 820));
@@ -111,6 +122,11 @@ async function toGoal(pg) {
   ok('a second goal the same day: a second star', r.days.length === 1 && r.days[0] >= 10 && r.star && Object.values(r.saved)[0] === 2 && r.count === 2, JSON.stringify(r));
   await pg.click('#rideSkip').catch(() => {}); await pg.click('#planetBtn'); await pg.waitForTimeout(300);
   ok('her sky shows both stars', await pg.evaluate(() => document.querySelectorAll('#spaceSvg .daystar').length === 2 && $('spaceMeters').textContent.includes('⭐2')));
+  await pg.evaluate(() => document.querySelector('#spaceSvg .tap').dispatchEvent(new MouseEvent('click', { bubbles: true }))); await pg.waitForTimeout(300);
+  r = await pg.evaluate(() => ({ view: spaceView, stars: [...document.querySelectorAll('#spaceSvg .daystar')].map(g => g.getBoundingClientRect()).filter(b => b.top >= 0 && b.bottom <= innerHeight && b.left >= 0 && b.right <= innerWidth).length }));
+  ok('landed on her planet: both stars in its sky, on screen', r.view === 0 && r.stars === 2, JSON.stringify(r));
+  await pg.screenshot({ path: OUT + '/landed_stars_390x844.png' });
+  await pg.click('#spaceBack'); await pg.waitForTimeout(100);
   await pg.click('#spaceBack'); await pg.waitForTimeout(100);
   await ctx.close();
   // a heart-word lesson: the card shows the spaceship meter
