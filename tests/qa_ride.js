@@ -17,7 +17,7 @@ async function fresh(b, W, H, opts = {}, q = '?lesson=u-5.8&goal=10') {
 async function toGoal(pg) {
   return pg.evaluate(async () => {
     let made = null;
-    for (let i = 0; i < goal; i++) {
+    for (let i = 0; i < 60 && score < goal; i++) {
       win(); await new Promise(r => setTimeout(r, 20));
       if (current.made && !made) made = { w: current.w, mv: !!document.querySelector('#creature .mv'), joinedBefore: $('mineBtn').classList.contains('joined') };
       const wasMade = current.made; $('nextBtn').click();
@@ -38,11 +38,11 @@ async function toGoal(pg) {
   await pg.evaluate(() => document.querySelectorAll('#goalWords .tile').forEach(t => t.click()));
   ok('after the re-read, Fly home is ready', await pg.evaluate(() => !$('flyBtn').disabled && $('flyBtn').classList.contains('primary')));
   await pg.click('#flyBtn'); await pg.waitForTimeout(4000);
-  r = await pg.evaluate(() => ({ ride: !$('rideCover').hidden, card: !$('rideCard').hidden, goal: !$('goalCover').hidden, names: todaysAliens(), beam: +$('rdBeam').getAttribute('opacity') }));
+  r = await pg.evaluate(() => ({ ride: !$('rideCover').hidden, card: !$('rideCard').hidden, goal: !$('goalCover').hidden, names: [...new Set(read.filter(x => x.made).map(x => x.w))], beam: +$('rdBeam').getAttribute('opacity') }));
   ok('Fly home: the ride plays (beam on, card not yet)', r.ride && !r.card && !r.goal && r.names.length > 0 && r.beam > 0, JSON.stringify(r));
   await pg.screenshot({ path: OUT + '/ride_390x844.png' });
   await pg.mouse.click(100, 100); await pg.waitForTimeout(500);
-  r = await pg.evaluate(() => ({ card: !$('rideCard').hidden, title: $('rideTitle').textContent, minis: document.querySelectorAll('#rideRow .ride-mini').length, n: todaysAliens().length, skip: $('rideSkip').hidden }));
+  r = await pg.evaluate(() => ({ card: !$('rideCard').hidden, title: $('rideTitle').textContent, minis: document.querySelectorAll('#rideRow .ride-mini').length, n: new Set(read.filter(x => x.made).map(x => x.w)).size, skip: $('rideSkip').hidden }));
   ok('a tap skips to the card, which names today\'s aliens', r.card && r.skip && r.minis >= r.n && r.title.startsWith(r.n + ' alien'), JSON.stringify(r));
   await pg.screenshot({ path: OUT + '/ride_card_390x844.png' });
   await pg.click('#planetBtn'); await pg.waitForTimeout(200);
@@ -52,6 +52,14 @@ async function toGoal(pg) {
   await pg.click('#moreBtn'); await pg.waitForTimeout(150);
   r = await pg.evaluate(() => ({ ride: !$('rideCover').hidden, goal, score, w: !!current }));
   ok('10 more: back to reading, goal +10', !r.ride && r.goal === 20 && r.score === 10 && r.w, JSON.stringify(r));
+  // the second ride that day flies only the aliens from the new words, not the ones already home
+  await toGoal(pg); await pg.evaluate(() => document.querySelectorAll('#goalWords .tile').forEach(t => t.click()));
+  r = await pg.evaluate(() => ({ flown, expect: [...new Set(read.slice(10).filter(x => x.made).map(x => x.w))].slice(-8), names: todaysAliens(), score }));
+  ok('second goal: only the new aliens fly home', r.flown === 10 && r.score === 20 && JSON.stringify(r.names) === JSON.stringify(r.expect), JSON.stringify(r));
+  await pg.click('#flyBtn'); await pg.waitForTimeout(150); await pg.click('#rideSkip'); await pg.waitForTimeout(300);
+  r = await pg.evaluate(() => ({ flown, n: read.length, saved: JSON.parse(localStorage.getItem('slideRead.session')).flown }));
+  ok('after the ride, those words count as flown (and it is saved)', r.flown === 20 && r.n === 20 && r.saved === 20, JSON.stringify(r));
+  await pg.click('#newGoalBtn'); await pg.waitForTimeout(100);
   // the collection: a tap makes an alien do its move; the trade goes by beam and is saved before the scene ends
   await pg.evaluate(() => { const names = DATA_U.flatMap(u => u.made).slice(0, 10); mine.earned = { ...mine.earned }; names.forEach(n => { mine.earned[n] = (mine.earned[n] || 0) + 1; }); saveProgress(); openMine(); });
   await pg.click('#alienGrid .pile'); 
