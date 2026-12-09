@@ -3,7 +3,7 @@
 // record, other devices' records and this device's own, all of them.
 const { chromium } = require('playwright');
 const { ok, openChooser, HTTP, OUT } = require('./qa_helpers');
-const norm = p => JSON.stringify({ ...p, aliens: Object.fromEntries(Object.entries(p.aliens).sort()), golden: [...p.golden].sort() });   // same counts, any order
+const norm = p => JSON.stringify({ ...p, aliens: Object.fromEntries(Object.entries(p.aliens).sort()), all: Object.fromEntries(Object.entries(p.all || {}).sort()), golden: [...p.golden].sort() });   // same counts, any order
 (async () => { const SRV = await require('./qa_serve')(); const b = await chromium.launch();
   const A = await (await b.newContext()).newPage(); A.on('pageerror', e => console.log('PAGEERR', e.message));
   await A.addInitScript(() => { try { if (!sessionStorage.getItem('seeded')) { sessionStorage.setItem('seeded', '1'); localStorage.setItem('slideRead.welcomed', '1');
