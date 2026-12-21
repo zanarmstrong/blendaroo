@@ -31,7 +31,7 @@ Common words are the 500 words found in the most children's picture books (ranke
 least 60 of 2,146), from the Children's Picture Books Lexicon: Green, Keogh, Sun & O'Brien (2023), *Behavior Research
 Methods*, [doi:10.3758/s13428-023-02198-y](https://doi.org/10.3758/s13428-023-02198-y). Character names and filler
 sounds (*hmm, uh*) are left out. Hand edits to the generated lists, made on 21 December 2026: the `common` section of
-`hearts_track.json` (the new list, with marks for 28 new words), and `else` → `els[e]` in `custom_marks.json`.
+`hearts_track.json` (the new list, with marks for 28 new words), and `else` → `els[e]` and `gone` → `gon[e]` in `custom_marks.json`.
 
 How to contribute: see [CONTRIBUTING.md](CONTRIBUTING.md).
 

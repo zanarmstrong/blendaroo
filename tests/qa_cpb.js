@@ -22,7 +22,7 @@ const shape = () => [...document.querySelectorAll('#word .ch')].map(s => (s.clas
   const show = (w, lv, un, trick) => pg.evaluate(([w, lv, un, trick, sh]) => { S.level = lv; S.unit = un; current = { w, trick, ord: ordinal(lv, un) }; setup(); return eval(sh)(); }, [w, lv, un, trick, '(' + shape + ')']);
   const want = [['love', 'c', 500, true, 'l ♥o v °e'], ['loves', 'c', 500, true, 'l ♥o v °e s'], ['come', 'h', 9, true, 'c ♥o m °e'], ['everyone', 'c', 500, true, 'e v ♥eryo n °e'],
     ["they're", 'c', 500, true, "th ♥ey 'r °e"], ["you're", 'c', 500, true, "y ♥ou 'r °e"], ["I've", 'c', 500, false, "I 'v °e"],
-    ['favorite', 'c', 500, true, 'f a v or i t ♥e'], ['else', 'c', 500, true, 'e l s ♥e'], ['make', 'c', 500, false, 'm a k °e']];
+    ['favorite', 'c', 500, true, 'f a v or i t ♥e'], ['else', 'c', 500, true, 'e l s ♥e'], ['gone', 'c', 500, true, 'g o n ♥e'], ['make', 'c', 500, false, 'm a k °e']];
   for (const [w, lv, un, trick, exp] of want) { const got = await show(w, lv, un, trick); ok(W + ' ' + w + ': ' + exp, got === exp, got); }
   r = await pg.evaluate(() => ["I'm", "they're", 'Mr.', 'friends', 'everyone'].every(w => CLIPS.has(clipKey(w))));
   ok(W + ' new words have recordings', r);
