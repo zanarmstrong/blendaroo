@@ -42,7 +42,7 @@ let APP;   // served over http: opened as a file, Chromium sometimes drops what 
   ok('old "mix" setting becomes word kinds; removed settings dropped', r.kinds === 'made' && !r.gone.length && r.at === 'u-40', JSON.stringify(r));
   const oldT = await page(() => localStorage.setItem('slideRead.settings', JSON.stringify({ level: 'u', unit: 40, kinds: ['trick'] })));
   await oldT.goto(APP); await oldT.waitForTimeout(400); await openChooser(oldT);
-  r = await oldT.evaluate(() => S.kinds.join()); ok('By phoneme lesson saved with only heart words gets real + made-up', r === 'real,made', r);
+  r = await oldT.evaluate(() => S.kinds.join()); ok('By sound pattern lesson saved with only heart words gets real + made-up', r === 'real,made', r);
   const gone = await page(() => localStorage.setItem('slideRead.settings', JSON.stringify({ level: 'x', unit: 7 })));
   await gone.goto(APP); await gone.waitForTimeout(400); await openChooser(gone);
   r = await gone.evaluate(() => ({ at: S.level + '-' + S.unit, real: LESSONS.some(x => x.level === S.level && x.unit === S.unit) }));

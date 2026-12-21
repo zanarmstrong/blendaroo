@@ -16,7 +16,7 @@ at build time. The build writes the website into `docs/`, which GitHub Pages pub
 | What | Where |
 | --- | --- |
 | The app: HTML, CSS and script (a contents list is at the top of the script) | `slide_template.html` |
-| Word lists, already made (see below) | `ufli_data.json` (By phoneme), `hearts_track.json` (Heart words), `custom_marks.json` (heart marks for common words) |
+| Word lists, already made (see below) | `ufli_data.json` (By sound pattern), `hearts_track.json` (Heart words), `custom_marks.json` (heart marks for common words) |
 | Recorded voice, one clip per word | `audio/<word>.mp3` |
 | Build | `build_site.py` runs `build.py` (bakes in the data) then `build_web.py` (the website: page, offline worker, manifest) |
 | The published website | `docs/` (built: don't edit `index.html`, `sw.js` or `manifest.webmanifest` by hand) |
@@ -26,6 +26,12 @@ at build time. The build writes the website into `docs/`, which GitHub Pages pub
 The word lists are made outside this repo, from dictionaries and research data with their own terms and from hand-checked
 lists, so they are not regenerated here. To suggest a change to the words (a word that's wrong, missing or shouldn't be
 there), open an issue.
+
+Common words are the 500 words found in the most children's picture books (ranked by how many books each appears in, at
+least 60 of 2,146), from the Children's Picture Books Lexicon: Green, Keogh, Sun & O'Brien (2023), *Behavior Research
+Methods*, [doi:10.3758/s13428-023-02198-y](https://doi.org/10.3758/s13428-023-02198-y). Character names and filler
+sounds (*hmm, uh*) are left out. Hand edits to the generated lists, made on 21 December 2026: the `common` section of
+`hearts_track.json` (the new list, with marks for 28 new words), and `else` → `els[e]` and `gone` → `gon[e]` in `custom_marks.json`.
 
 How to contribute: see [CONTRIBUTING.md](CONTRIBUTING.md).
 

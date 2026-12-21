@@ -1,5 +1,5 @@
 // Makes tests/sample_list.json (an uploaded lesson list, as the app saves it) from tests/sample_list.csv, using the app's
-// own upload code. The CSV is a neutral sample: 34 lessons taken from the By phoneme order, 3 heart words each.
+// own upload code. The CSV is a neutral sample: 34 lessons taken from the By sound pattern order, 3 heart words each.
 // Run after python3 build_site.py:  node tests/make_sample_list.js
 const { chromium } = require('playwright'); const fs = require('fs'); const path = require('path');
 const { HTTP, ROOT } = require('./qa_helpers');

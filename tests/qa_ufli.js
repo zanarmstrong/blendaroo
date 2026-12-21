@@ -1,4 +1,4 @@
-// By phoneme (UFLI order): lesson list, warm-ups, first lesson's words, no heart words, and switching between orders.
+// By sound pattern (UFLI order): lesson list, warm-ups, first lesson's words, no heart words, and switching between orders.
 const { chromium } = require('playwright');
 const { ok, openChooser, HTTP, OUT, ROOT } = require('./qa_helpers');
 const FIX = require('fs').readFileSync(ROOT + '/tests/sample_list.json', 'utf8');
@@ -16,7 +16,7 @@ const FIX = require('fs').readFileSync(ROOT + '/tests/sample_list.json', 'utf8')
   ok('UFLI warm-up', r.warm && r.sound, JSON.stringify(r));
   await pg.click('#warmSkip');
   r = await pg.evaluate(() => ({ w: current.w, inLesson: U_BY[5].real.includes(current.w) || U_BY[5].made.includes(current.w), label: $('unitLabel').textContent }));
-  ok('word from UFLI lesson 5 (first By phoneme lesson)', r.inLesson, JSON.stringify(r));
+  ok('word from UFLI lesson 5 (first By sound pattern lesson)', r.inLesson, JSON.stringify(r));
   // chunking per lesson
   const samples = [['catch', 69], ['badge', 70], ['light', 87], ['pie', 87], ['more', 78], ['care', 112], ['thing', 51], ['think', 52], ['dance', 60],
     ['face', 60], ['plunge', 61], ['lamb', 98], ['knee', 98], ['station', 119], ['picture', 120], ['jumped', 64], ['table', 75], ['ghost', 118],
@@ -27,9 +27,9 @@ const FIX = require('fs').readFileSync(ROOT + '/tests/sample_list.json', 'utf8')
   // first order unchanged for a few words
   const f = await pg.evaluate(() => ['thing', 'think', 'find', 'more', 'jumped', 'cake', 'man'].map(w => w + ': ' + chunks(w, 217).join(' ')));
   console.log('first order:', f.join(' | '));
-  // By phoneme lessons only hold words the reader can decode by then: no heart words in any of them
+  // By sound pattern lessons only hold words the reader can decode by then: no heart words in any of them
   r = await pg.evaluate(() => { const bad = []; LESSONS.filter(x => x.level === 'u').forEach(x => poolFor('u', x.unit, ['real', 'made', 'trick'], false).forEach(c => { if (c.trick) bad.push(x.unit + ':' + c.w); })); return bad; });
-  ok('By phoneme lessons have no heart words', r.length === 0, r.slice(0, 8).join());
+  ok('By sound pattern lessons have no heart words', r.length === 0, r.slice(0, 8).join());
   // settings: switch order and back keeps lessons
   await pg.evaluate(() => { S.level = 'u'; S.unit = 72; rememberLesson(); });
   await pg.evaluate(() => openLesson());

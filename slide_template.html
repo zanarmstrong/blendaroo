@@ -791,7 +791,7 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px s
     <div class="scr-head"><h2>Choose a lesson</h2><button class="x-btn" type="button" aria-label="Close"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button></div>
     <div class="row"><span class="lbl">Lesson order</span>
       <div class="seg big" id="lsTrack">
-        <button type="button" data-v="u">By phoneme</button>
+        <button type="button" data-v="u">By sound pattern</button>
         <button type="button" data-v="h">Heart words</button>
         <button type="button" data-v="c">Common words</button>
       </div></div>
@@ -800,7 +800,7 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px s
         <input type="search" id="findBox" placeholder="like ild, oa, magic e, -tion, place" autocomplete="off" spellcheck="false">
         <div class="find-out" id="findOut" hidden></div></div>
       <p class="ls-name" id="lsName" hidden></p>
-      <div class="cw" id="lsCw" hidden><span class="cw-val" id="lsCwVal"></span><input type="range" id="lsCwRange" min="10" max="300" step="10" aria-label="How many common words"><span class="cw-ends"><span>10</span><span id="lsCwMax">300</span></span></div>
+      <div class="cw" id="lsCw" hidden><span class="cw-val" id="lsCwVal"></span><input type="range" id="lsCwRange" min="10" max="500" step="10" aria-label="How many common words"><span class="cw-ends"><span>10</span><span id="lsCwMax">500</span></span></div>
       <p class="ls-preview" id="lsPreview"></p>
       <p class="ls-count" id="lsCount"></p>
       <button type="button" class="ls-link add-open" id="addOpen">+ Add words to this lesson</button></div>
@@ -926,7 +926,7 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px s
   <div class="card wl scr">
     <div class="scr-head"><h2>Word lists</h2><button class="x-btn" type="button" aria-label="Close"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button></div>
     <div class="seg" id="wlTrack">
-      <button type="button" data-v="u">By phoneme</button>
+      <button type="button" data-v="u">By sound pattern</button>
       <button type="button" data-v="h">Heart words</button>
         <button type="button" data-v="c">Common words</button>
     </div>
@@ -1106,18 +1106,18 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px s
         <div class="cl-link"><input type="url" id="customUrl" placeholder="or paste a Google Sheet link" autocomplete="off"><button class="btn" type="button" id="customLoad">Load</button></div>
       </div>
       <p class="cl-msg" id="customMsg" hidden></p>
-      <p class="xfer-note">One lesson per row. The first row names the columns: <b>name</b>, <b>pattern</b>, <b>decodable</b>, <b>made-up</b> and <b>heart words</b>. Only decodable is needed. Words can be split by commas or spaces. Leave made-up empty and Sound by Sound picks made-up words from the By phoneme lessons with the same pattern. A lesson with fewer than 30 decodable words is topped up with real words from those lessons. Heart words get their hearts from Sound by Sound’s own lists. For Excel or Numbers, export as CSV first. A Google Sheet must be shared as “Anyone with the link”. Lists stay on this device. <button type="button" class="ls-link cl-tpl" id="customTpl">Download a template</button></p></div></section>
+      <p class="xfer-note">One lesson per row. The first row names the columns: <b>name</b>, <b>pattern</b>, <b>decodable</b>, <b>made-up</b> and <b>heart words</b>. Only decodable is needed. Words can be split by commas or spaces. Leave made-up empty and Sound by Sound picks made-up words from the By sound pattern lessons with the same pattern. A lesson with fewer than 30 decodable words is topped up with real words from those lessons. Heart words get their hearts from Sound by Sound’s own lists. For Excel or Numbers, export as CSV first. A Google Sheet must be shared as “Anyone with the link”. Lists stay on this device. <button type="button" class="ls-link cl-tpl" id="customTpl">Download a template</button></p></div></section>
     <section class="grp"><h3>About</h3>
     <div class="tip"><span class="lbl">Helping your reader</span>
       <p>Ask the reader to sound out each sound as they slide their finger. Encourage them to keep their voice going without stopping: “mmmaaap.” After sounding out the word and hearing what they said, they should say it again fast.</p>
       <p>The words include three types: “decodable,” “made-up” (but following typical decodable rules), and “heart words.”</p>
       <p>A heart word has a part that doesn’t follow the rules taught so far. That part gets a heart and a pink dot or line: it’s learned “by heart,” and the rest is sounded out as usual. A solid heart marks a part that stays tricky (<i>ai</i> in <i>said</i>); a pale heart marks a part with a pattern that’s taught later (<i>c</i> in <i>city</i>). In Common words and in your own lesson lists, a pale heart goes away once that pattern has been taught. Many heart words come in families (<i>could, would, should</i>). This is a common approach in structured-literacy teaching. To practice them, choose the “Heart words” lessons.</p>
       <p>Many curricula also refer to “sight,” “sticky,” or “trick” words. These are typically a mix of common heart words and other common words that are “decodable” (spelled phonetically).</p>
-      <p>To focus on common words, choose “Common words” and select the word list to draw from (top 10 most common, top 60, top 200, etc.). Then you can select if you want to focus on common words that are “decodable,” “heart words,” or both.</p>
+      <p>To focus on common words, choose “Common words” and select the word list to draw from (top 10 most common, top 60, top 200, up to top 500). The list is the 500 words found in the most children’s picture books, from the Children’s Picture Books Lexicon (CPB-LEX; Green, Keogh, Sun &amp; O’Brien, 2023). Then you can select if you want to focus on common words that are “decodable,” “heart words,” or both.</p>
       <p><a href="#" id="aboutLink">Learn more about the research behind this tool</a></p>
       <p><a href="#" id="welcomeLink">Show the welcome screen</a></p>
     </div></section>
-    <p class="legal"><button type="button" class="ls-link" id="privacyLink">Privacy</button><br>© 2026 Zan Armstrong. Free for non-commercial use (<a href="https://polyformproject.org/licenses/noncommercial/1.0.0" target="_blank" rel="noopener">PolyForm Noncommercial License 1.0.0</a>).<br>“By phoneme” lessons: created to align with UFLI’s scope and sequence; not created or endorsed by UFLI.<br>Andika font by SIL Global, used under the SIL Open Font License.</p>
+    <p class="legal"><button type="button" class="ls-link" id="privacyLink">Privacy</button><br>© 2026 Zan Armstrong. Free for non-commercial use (<a href="https://polyformproject.org/licenses/noncommercial/1.0.0" target="_blank" rel="noopener">PolyForm Noncommercial License 1.0.0</a>).<br>“By sound pattern” lessons: created to align with UFLI’s scope and sequence; not created or endorsed by UFLI.<br>Andika font by SIL Global, used under the SIL Open Font License.</p>
   </form>
 </div>
 
@@ -1150,7 +1150,7 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px s
 //   welcome (first visit on this device, not opened with a progress link)
 // The page's HTML is above this script (screens are <div class="cover"> cards), the CSS above that.
 // ---------- word data (built in by build.py) ----------
-// Heart parts in [brackets]: the part of the word to know by heart. [ou|1115] = a heart until By phoneme lesson 115 teaches it.
+// Heart parts in [brackets]: the part of the word to know by heart. [ou|1115] = a heart until By sound pattern lesson 115 teaches it.
 // Custom lists: marks for common sight words (Fry 1000 and more), from the same analysis as the Irregulars
 const CUSTOM_MARKS = __CUSTOMMARKS__;
 // The second lesson order, numbered like UFLI's lessons: { n, label, real, made, trick, warm }
@@ -1158,13 +1158,13 @@ const DATA_U = __UFLI__;
 const U_BY = Object.fromEntries(DATA_U.map(x => [x.n, x]));
 // The heart-word order: lessons grouped by the part to know by heart, each with its own marks
 const DATA_H = __HEARTTRACK__;
-// orders: u = By phoneme, h = Irregulars, c = Common words, x and y = the two uploaded lists (a saved order that no longer exists falls back to By phoneme)
+// orders: u = By sound pattern, h = Irregulars, c = Common words, x and y = the two uploaded lists (a saved order that no longer exists falls back to By sound pattern)
 const trackOf = lv => lv === 'u' || lv === 'h' || lv === 'c' || lv === 'x' || lv === 'y' ? lv : 'u';
 const isCustom = t => t === 'x' || t === 'y';   // uploaded lists
 const isList = isCustom;   // lessons built from an uploaded word list
 // is a pattern taught yet? f = when the first order teaches it, u = the UFLI lesson (lesson numbers in the UFLI order are 1000 + n)
-// what a lesson has taught (u = By phoneme lesson of a pattern, c = the letters):
-// By phoneme and Irregulars: every By phoneme lesson up to it; Common words: up to COMMON_AT;
+// what a lesson has taught (u = By sound pattern lesson of a pattern, c = the letters):
+// By sound pattern and Irregulars: every By sound pattern lesson up to it; Common words: up to COMMON_AT;
 // uploaded lists: the patterns their own lessons have taught so far (TAUGHT, built with the lessons)
 const COMMON_AT = 88;   // Common words are read as by a child who knows the main vowel teams (ai, ee, oa, igh), not yet oo/ou/ey...
 const TAUGHT = {};
@@ -1220,7 +1220,7 @@ const URL_GOAL = (() => { try { const v = +new URLSearchParams(location.search).
 if (URL_GOAL !== null) S.goal = URL_GOAL;
 const URL_LESSON = (() => { try { const m = (new URLSearchParams(location.search).get('lesson') || '').match(/^([uhcf])-(\d+(?:\.\d+)?)$/); return m ? { level: m[1], unit: +m[2] } : null; } catch (e) { return null; } })();
 if (!Array.isArray(savedS.kinds) && savedS.mix) S.kinds = S.mix === 'real' ? ['real'] : S.mix === 'made' ? ['made'] : ['real', 'made'];
-if (S.level === 'u') { S.kinds = S.kinds.filter(k => k !== 'trick'); if (!S.kinds.length) S.kinds = ['real', 'made']; }   // By phoneme lessons have no heart words
+if (S.level === 'u') { S.kinds = S.kinds.filter(k => k !== 'trick'); if (!S.kinds.length) S.kinds = ['real', 'made']; }   // By sound pattern lessons have no heart words
 delete S.mix;
 delete S.lines; delete S.linesDefaultOff; delete S.font; delete S.peek; delete S.wide; delete S.reread;   // writing lines and the font choice were removed
 delete S.l2u3Default;
@@ -1315,6 +1315,20 @@ function silentE(p, ord) {
   if (ord >= 1060 && /^[cg]$/.test(low[k - 1]) && (ord >= 1061 || low[k - 1] === 'c')) return k;
   return -1;
 }
+// silent e that silentE leaves out, in every order: after a heart vowel and a consonant (c♥om e, l♥ov es: the vowel is the odd
+// part, and words don't end in v), and the e of 're and 've (they'r e, I'v e)
+function quietE(p, hearts) {
+  const low = p.map(x => x.toLowerCase());
+  let k = low.length - 1;
+  if ((low[k] === 's' || low[k] === 'd') && low[k - 1] === 'e') k--;
+  if (k < 2 || low[k] !== 'e' || hearts[k]) return -1;
+  if (/^[bcdfgklmnpstvz]$/.test(low[k - 1]) && hearts[k - 2] && /[aeiouy]/.test(low[k - 2])) return k;
+  if (k === low.length - 1 && /^[’']?[rv]$/.test(low[k - 1]) && /[’']/.test(low[k - 1] + (low[k - 2] || '').slice(-1))) return k;
+  return -1;
+}
+// a mark's heart on a final e after a heart vowel and a consonant, or in 're and 've, comes off: that e is silent (quietE). Not
+// after a plain vowel (favorit[e], gon[e]): there the heart says the e isn't a magic e
+const quietMarks = m => m && m.replace(/(\[[^\]|]*[aeiouy][^\]|]*\][bcdfgklmnpstvz])\[e\]([sd]?)$/i, '$1e$2').replace(/([’'][rv])\[e\]$/i, '$1e');
 // -ed as a suffix is one unit (jumped, rested, played), from Level 1 Unit 10.
 // Not a suffix: bed, shred, hundred. A one-vowel base that dropped its e (hoped, named) keeps the silent-e view.
 const ED_NOT_SUFFIX = ['hundred', 'kindred', 'sacred'];
@@ -1389,7 +1403,7 @@ if (!Array.isArray(CUSTOM)) CUSTOM = [];
 CUSTOM = CUSTOM.filter(L => L && Array.isArray(L.lessons) && L.lessons.length).slice(0, 2);
 const plainName = t => String(t == null ? '' : t).replace(/[<>&"`]/g, '').slice(0, 80);   // list and lesson names are shown as text: no HTML
 CUSTOM.forEach(L => { L.name = plainName(L.name); L.lessons.forEach(u => { u.name = plainName(u.name); }); });
-// the By phoneme lessons a pattern token names (ambiguous-sound lessons left out: there the letters say something else)
+// the By sound pattern lessons a pattern token names (ambiguous-sound lessons left out: there the letters say something else)
 const NOT_FOR_TOKENS = new Set([89, 94, 113, 114, 115, 116, 118]);
 function tokenLessons(t) { return [...new Set(DATA_U.filter(x => !NOT_FOR_TOKENS.has(x.n) && nameHit((x.name || '').toLowerCase(), t)).map(x => x.n).concat(extraLessons(t)))]; }
 // patterns a lesson name doesn't spell out: y as a vowel (my, baby), consonant-le (ble, tle), ng/nk after a vowel (ang, ink)
@@ -1401,7 +1415,7 @@ function extraLessons(t) {
   return [];
 }
 // a list's lessons, in order: what has been taught by each one
-//   all  = By phoneme lessons whose patterns are taught (from the pattern column, or the lesson its words match when it has no pattern)
+//   all  = By sound pattern lessons whose patterns are taught (from the pattern column, or the lesson its words match when it has no pattern)
 //   free = the subset taught by word match (no pattern column to check letters against)
 //   tok  = the letter patterns named so far (wh, ay, a_e -> a, e)
 function teach(lessons, ord0) {
@@ -1472,7 +1486,7 @@ function hasTok(w, t) {
 }
 function seeded(str) { let h = hash(str); return () => { h = Math.imul(h ^ (h >>> 15), 2246822507); h = Math.imul(h ^ (h >>> 13), 3266489909); return ((h ^= h >>> 16) >>> 0) / 4294967296; }; }
 let U_WHERE = null;
-// which By phoneme lessons teach what this custom lesson teaches: lessons named for its pattern, else the lessons its words come from
+// which By sound pattern lessons teach what this custom lesson teaches: lessons named for its pattern, else the lessons its words come from
 function matchLessons(real, pat) {
   if (!U_WHERE) { U_WHERE = {}; DATA_U.forEach(x => x.real.forEach(w => (U_WHERE[w.toLowerCase()] = U_WHERE[w.toLowerCase()] || []).push(x.n))); }
   const sc = {}, named = new Set(), toks = patTokens(pat);
@@ -1487,7 +1501,7 @@ function matchLessons(real, pat) {
   if (!top.length) return [];
   return named.size ? top.filter(([n]) => named.has(n)).slice(0, 8).map(a => a[0]) : top.filter(([, v]) => v >= top[0][1] * .25).slice(0, 4).map(a => a[0]);
 }
-// made-up words for a custom lesson: from the matched By phoneme lessons, about one for every three decodable words
+// made-up words for a custom lesson: from the matched By sound pattern lessons, about one for every three decodable words
 function pickMade(real, pat, pick, seed) {
   const need = Math.ceil(real.length / 3), rnd = seeded(seed), toks = patTokens(pat).filter(t => /^[a-z]_e$/.test(t) || t[0] === '-' || t.length >= 2);
   const mix = lists => { const ls = lists.map(l => shuffle0([...l], rnd)), out = []; for (let i = 0; ls.some(l => i < l.length); i++) ls.forEach(l => { if (i < l.length && !out.includes(l[i]) && !real.includes(l[i])) out.push(l[i]); }); return out; };
@@ -1496,7 +1510,7 @@ function pickMade(real, pat, pick, seed) {
     let f = pool.filter(m => toks.some(t => hasTok(m, t)));
     const more = keep => [...new Set([...f, ...mix(DATA_U.filter(keep).map(x => x.made.filter(m => toks.some(t => hasTok(m, t)))))])];
     if (f.length < need) { const mx = Math.max(...pick); f = more(x => x.n <= mx); }
-    if (f.length < need) f = more(() => true);   // still short (am, an): any By phoneme lesson; the letter-pair check below keeps them simple
+    if (f.length < need) f = more(() => true);   // still short (am, an): any By sound pattern lesson; the letter-pair check below keeps them simple
     if (f.length >= Math.min(need, 8)) pool = f;
   }
   // only made-up words built from letter pairs the lesson's own words have: no magic e or vowel teams the lesson doesn't teach
@@ -1509,7 +1523,7 @@ function pickMade(real, pat, pick, seed) {
   return out.length >= Math.min(need, 3) ? out : pool.slice(0, need);
 }
 // a short lesson (a Scope and Sequence row, a weekly list) is topped up to about 30 decodable words
-// with real words from the matched By phoneme lessons, keeping words that have the lesson's pattern where it names one
+// with real words from the matched By sound pattern lessons, keeping words that have the lesson's pattern where it names one
 const TOPUP = 30;
 function pickExtra(real, pat, pick, seed) {
   const need = TOPUP - real.length; if (need <= 0 || !pick.length) return [];
@@ -1610,7 +1624,7 @@ function paintCustomButtons() {
 function customChanged(o) {
   for (let i = LESSONS.length - 1; i >= 0; i--) if (isCustom(LESSONS[i].level)) LESSONS.splice(i, 1);
   LESSONS.push(...customLessons());
-  const fixLv = obj => {   // list 2 becomes list 1 when list 1 is removed; a removed list's lesson falls back to By phoneme
+  const fixLv = obj => {   // list 2 becomes list 1 when list 1 is removed; a removed list's lesson falls back to By sound pattern
     if (!obj || !isCustom(obj.level) || o.removed == null) return;
     const i = CUSTOM_LV.indexOf(obj.level);
     if (i === o.removed) Object.assign(obj, lastIn('u')); else if (i > o.removed) obj.level = CUSTOM_LV[i - 1];
@@ -1639,9 +1653,9 @@ function addCustom(text, name, src, at) {
   customChanged(at != null ? {} : { add: CUSTOM.length - 1 });
   const auto = list.lessons.filter(l => l.auto && l.made.length).length, none = list.lessons.filter(l => !l.made.length).length, topped = list.lessons.filter(l => l.extra && l.extra.length).length;
   customMsg(`${at != null ? 'Reloaded' : 'Added'} <b>${escH(at != null ? prev.name : list.name)}</b>: ${list.lessons.length} lessons.`
-    + (topped ? ` ${topped} short lesson${topped === 1 ? ' was' : 's were'} topped up with real words from matching By phoneme lessons (shown separately in the word lists).` : '')
-    + (auto ? ` Made-up words were picked from matching By phoneme lessons for ${auto}.` : '')
-    + (none ? ` ${none} ha${none === 1 ? 's' : 've'} no made-up words (no By phoneme lesson matched, or its pattern is one with no made-up words).` : '')
+    + (topped ? ` ${topped} short lesson${topped === 1 ? ' was' : 's were'} topped up with real words from matching By sound pattern lessons (shown separately in the word lists).` : '')
+    + (auto ? ` Made-up words were picked from matching By sound pattern lessons for ${auto}.` : '')
+    + (none ? ` ${none} ha${none === 1 ? 's' : 've'} no made-up words (no By sound pattern lesson matched, or its pattern is one with no made-up words).` : '')
     + (noMarks.length ? ` No heart marks for: ${noMarks.map(escH).join(', ')}. They show as plain words.` : '')
     + (at != null ? '' : ' Tap <b>Change lesson</b> to start it.'));
   $('customName').value = ''; $('customUrl').value = '';
@@ -1683,7 +1697,7 @@ const COMMON_N = Array.from({ length: Math.floor(((DATA_H.common || []).length) 
 const COMMON_MARKS = Object.fromEntries((DATA_H.common || []).filter(x => x[1]).map(x => x));
 const LESSONS = DATA_U.map(x => ({ level: 'u', unit: x.n, u: { ...x, trick: [] }, ord: 1000 + x.n }))   // no heart words here: they're in Irregulars
   .concat(DATA_H.lessons.map(x => ({ level: 'h', unit: x.n, u: { real: [], made: [], ...x }, ord: 2000 + x.n })))
-  // common words: the top N of Fry's list (N = 10, 20 ... ), decodable words and heart words together, permanent hearts only
+  // common words: the top N of the picture-book list (CPB-LEX, N = 10, 20 ... 500), decodable words and heart words together, permanent hearts only
   .concat(COMMON_N.map(n => ({ level: 'c', unit: n, ord: 3000 + n, u: { label: `Top ${n} common words`, made: [],
     real: (DATA_H.common || []).slice(0, n).map(x => x[0]).filter(w => !heartLeft(w, 3000 + n)),
     trick: (DATA_H.common || []).slice(0, n).map(x => x[0]).filter(w => heartLeft(w, 3000 + n)) } })))
@@ -1703,7 +1717,7 @@ function lessonHtml(i) {
   return `${x.u.pre || ''}${mk(x.u.part)}${x.u.says || ''} as in ${eg}`;
 }
 function lessonOptions(t) {
-  // By phoneme: the menu is grouped under headings (Short vowels & consonants, Blends, ...) since the lessons have no numbers
+  // By sound pattern: the menu is grouped under headings (Short vowels & consonants, Blends, ...) since the lessons have no numbers
   let out = '', head = null;
   LESSONS.forEach((x, i) => {
     if (trackOf(x.level) !== t) return;
@@ -1822,8 +1836,9 @@ function setup() {
     flush();
   } else parts = chunks(current.w, ord);
   silent = silentE(parts, ord);
-  if (silent >= 0 && (hearts[silent] || hearts[silent - 2] && ord < 2000)) silent = -1;   // heart-word lessons: c♥ome keeps a quiet e
-  partner = silent >= 0 ? (/^[aeiouy]+$/i.test(parts[silent - 2] || '') ? silent - 2 : silent - 1) : -1;
+  if (silent < 0) silent = quietE(parts, hearts);   // c♥om e, l♥ov es, they'r e: silent wherever the word is
+  if (silent >= 0 && hearts[silent]) silent = -1;   // a heart e (favorit♥e, gon♥e) has its own spot
+  partner = silent >= 0 ? (/^[aeiouy]+$/i.test(parts[silent - 2] || '') || hearts[silent - 2] ? silent - 2 : silent - 1) : -1;
   const letters = t => [...t].map(L => S.bd && /[bd]/i.test(L) ? `<span class="bd">${L}</span>` : L).join('');
   spans = parts.map((c, i) => {
     const s = document.createElement('span');
@@ -2133,6 +2148,7 @@ function cwShow(pre, o) {
   const on = trackOf(o.level) === 'c';
   $('lsLesson').hidden = on; $(pre + 'Cw').hidden = !on;
   $('lsLessonLbl').textContent = on ? 'How many common words' : 'Lesson';
+  if (pre === 'ls') { $('findBox').closest('.find').style.display = on ? 'none' : ''; if (on) { $('findBox').value = ''; $('findOut').hidden = true; } }   // Common words: just the slider, no search
   if (on) { const r = $(pre + 'CwRange'); r.max = COMMON_N[COMMON_N.length - 1] || 10; r.value = o.unit; $(pre + 'CwVal').textContent = `Top ${o.unit} words`; $(pre + 'CwMax').textContent = r.max; }
 }
 $('lsCwRange').addEventListener('input', e => { ls.unit = +e.target.value; $('lsLesson').value = 'c-' + ls.unit; lsAll = {}; lsPaint(); });
@@ -2161,7 +2177,7 @@ function lsPaint() {
 const addKey = () => ls.level + '-' + ls.unit;
 const marksToFlags = (w, m) => { const f = []; let i = 0; String(m || w).replace(/\|[\d.]+/g, '').split(/(\[[^\]]*\])/).forEach(p => { const h = p.startsWith('['); const s = h ? p.slice(1, -1) : p; for (const c of s) { f[i++] = h; } }); return f.slice(0, w.length); };
 const flagsToMark = (w, f) => { let s = '', on = false; [...w].forEach((c, i) => { if (f[i] && !on) { s += '['; on = true; } if (!f[i] && on) { s += ']'; on = false; } s += c; }); return s + (on ? ']' : ''); };
-let FIRST_U = null;   // word -> the first By phoneme lesson that has it
+let FIRST_U = null;   // word -> the first By sound pattern lesson that has it
 function firstU(w) {
   if (!FIRST_U) { FIRST_U = {}; LESSONS.filter(x => x.level === 'u').forEach(x => (x.u.real || []).forEach(v => { const k = v.toLowerCase(); if (!(k in FIRST_U)) FIRST_U[k] = x.unit; })); }
   return FIRST_U[w.toLowerCase()];
@@ -2170,7 +2186,7 @@ function inAnyList(w) {   // a decodable word in an uploaded list or Common word
   const k = w.toLowerCase();
   return LESSONS.some(x => x.level !== 'u' && x.level !== 'h' && (x.u.real || []).some(v => v.toLowerCase() === k));
 }
-// the heart parts still hearts at this lesson: [t|N] goes once By phoneme lesson N-1000 is taught
+// the heart parts still hearts at this lesson: [t|N] goes once By sound pattern lesson N-1000 is taught
 function activeMark(m, lv, un) {
   const now = ordinal(lv, un);
   return m.replace(/\[([^\]|]+)(?:\|(\d+(?:\.\d+)?))?\]/g, (all, t, n) => {
@@ -2188,12 +2204,12 @@ function classify(w, lv, un) {
     const a = activeMark(m, lv, un);
     if (a.includes('[')) {
       const perm = /\[[^\]|]+\]/.test(m), drops = [...m.matchAll(/\|(\d+(?:\.\d+)?)\]/g)].map(x => +x[1] - 1000).filter(d => d >= 35);
-      return { kind: 'trick', mark: a, why: !perm && drops.length && lv !== 'h' ? `a heart word until By phoneme lesson ${Math.max(...drops)}` : 'a heart word' };
+      return { kind: 'trick', mark: a, why: !perm && drops.length && lv !== 'h' ? `a heart word until By sound pattern lesson ${Math.max(...drops)}` : 'a heart word' };
     }
     return { kind: 'real', why: 'decodable' };   // its heart part is taught by this lesson
   }
   const L = firstU(w);
-  if (L != null) return { kind: 'real', why: lv === 'u' && L > un ? `decodable from By phoneme lesson ${L}` : 'decodable' };
+  if (L != null) return { kind: 'real', why: lv === 'u' && L > un ? `decodable from By sound pattern lesson ${L}` : 'decodable' };
   if (m || inAnyList(w)) return { kind: 'real', why: 'decodable' };
   return { kind: null };
 }
@@ -2720,7 +2736,7 @@ function syncPanel() {
   showCurLesson();
 }
 // ---------- find a pattern: lessons whose name, or whose words, have it ----------
-const orderName = t => ({ u: 'By phoneme', h: 'Heart words', c: 'Common words' })[t] || (CUSTOM[CUSTOM_LV.indexOf(t)] || {}).name || 'Custom';
+const orderName = t => ({ u: 'By sound pattern', h: 'Heart words', c: 'Common words' })[t] || (CUSTOM[CUSTOM_LV.indexOf(t)] || {}).name || 'Custom';
 // Lessons for a search: first every lesson that has the word itself (Common words: only the smallest list that has it),
 // then lessons whose name has the pattern, then lessons whose words have it, most of their words first.
 const plainWord = w => String(w).toLowerCase().replace(/\|\d+/g, '').replace(/[\[\]]/g, '');   // without heart marks
@@ -2815,8 +2831,8 @@ $('panel').addEventListener('submit', e => {
   e.preventDefault();
   closeSheet();                                      // the words don't change here: carry on with the word on screen
 });
-// heart marks: Irregulars -> its own permanent marks; By phoneme -> UFLI-style marks; Common words -> permanent marks;
-// custom lists -> the sight-word marks, then the UFLI-style and Irregulars marks, each with its By phoneme drop points
+// heart marks: Irregulars -> its own permanent marks; By sound pattern -> UFLI-style marks; Common words -> permanent marks;
+// custom lists -> the sight-word marks, then the UFLI-style and Irregulars marks, each with its By sound pattern drop points
 // does a word still have a heart part at this lesson? (Common words: you, they, great, school, put are heart words here)
 function heartLeft(w, now) {
   const re = /\[([^\]|]+)(?:\|(\d+(?:\.\d+)?))?\]/g; let m; const map = heartMap(w, now);
@@ -2826,10 +2842,10 @@ function heartLeft(w, now) {
 function listMark(w) { const f = k => CUSTOM_MARKS[k] || DATA_H.marks[k] || COMMON_MARKS[k]; return f(w) || f(w.toLowerCase()) || null; }
 function heartMap(w, now) {
   const a = addedMark(w); if (a) return a;   // a grown-up's own marks for a word they added
-  if (now >= 3000) return listMark(w) || w;   // Common words and uploaded lists: marks with drop points
-  return DATA_H.marks[w] || w;                 // Irregulars: permanent marks (By phoneme lessons have no heart words)
+  if (now >= 3000) return quietMarks(listMark(w)) || w;   // Common words and uploaded lists: marks with drop points
+  return quietMarks(DATA_H.marks[w]) || w;                 // Irregulars: permanent marks (By sound pattern lessons have no heart words)
 }
-// [x|N]: a heart until By phoneme lesson N - 1000 is taught (Common words: by COMMON_AT; uploaded lists: TAUGHT)
+// [x|N]: a heart until By sound pattern lesson N - 1000 is taught (Common words: by COMMON_AT; uploaded lists: TAUGHT)
 function heartDrop(t, n, now) {
   if (now >= 3000) {   // letter sounds (lessons 1-34) count as known
     if (!n) return Infinity;
@@ -2858,7 +2874,7 @@ function wlPaint() {
     (ws.length ? `<div class="wl-words">${ws.map(w => `<span>${html ? html(w) : w}</span>`).join('')}</div>` : '<p class="wl-none">None in this lesson.</p>') + '</section>';
   const warm = u.warm;
   $('wlBody').innerHTML = (warm && warm.length ? `<p class="wl-warm">Warm-up: ${warm.map(([s, ex]) => `<b>${s}</b> (${ex.replace(/\[([^\]]+)\]/g, '$1')})`).join(', ')}</p>` : '')
-    + (p.level !== 'h' ? sec('Decodable', u.real || []) + (u.extra && u.extra.length ? sec('Added from By phoneme', u.extra) : '') + sec('Made-up', u.made || []) : '')
+    + (p.level !== 'h' ? sec('Decodable', u.real || []) + (u.extra && u.extra.length ? sec('Added from By sound pattern', u.extra) : '') + sec('Made-up', u.made || []) : '')
     + (p.level !== 'u' ? sec('Heart words', u.trick || [], w => heartHtml(w, p.level, p.unit)) : '');
   const sel = $('wlLesson');
   $('wlPrev').disabled = sel.selectedIndex <= 0; $('wlNext').disabled = sel.selectedIndex >= sel.options.length - 1;

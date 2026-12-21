@@ -8,7 +8,7 @@ const { ok, HTTP, openChooser, ROOT } = require('./qa_helpers');
   await openChooser(pg);
   await pg.fill('#findBox', 'place'); await pg.waitForTimeout(150);
   let r = await pg.evaluate(() => [...document.querySelectorAll('#findOut button')].map(b => b.textContent));
-  ok('a word finds its lesson, and the smallest Common words list that has it', /ce says s/.test(r[0]) && /has the word “place”/.test(r[0]) && r.some(t => /Top 110 common words/.test(t)) && r.filter(t => /common words/.test(t)).length === 1, JSON.stringify(r));
+  ok('a word finds its lesson, and the smallest Common words list that has it', /ce says s/.test(r[0]) && /has the word “place”/.test(r[0]) && r.some(t => /Top 220 common words/.test(t)) && r.filter(t => /common words/.test(t)).length === 1, JSON.stringify(r));
   await pg.fill('#findBox', 'said'); await pg.waitForTimeout(150);
   r = await pg.evaluate(() => [...document.querySelectorAll('#findOut button')].map(b => b.textContent));
   ok('a heart word is found too (its heart marks don\'t get in the way)', r.length && /has the word “said”/.test(r[0]), JSON.stringify(r.slice(0, 2)));
