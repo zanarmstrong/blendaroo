@@ -1,4 +1,4 @@
-// Common words: the top-N slider, decodable and heart words together, hearts shown, and switching back to By phoneme.
+// Common words: the top-N slider, decodable and heart words together, hearts shown, and switching back to By sound pattern.
 const { chromium } = require('playwright');
 const { ok, openChooser, HTTP, OUT } = require('./qa_helpers');
 (async () => { const b = await chromium.launch();
@@ -21,6 +21,6 @@ const { ok, openChooser, HTTP, OUT } = require('./qa_helpers');
   r = await pg.evaluate(()=>({cw: !$('lsCw').hidden, val: $('lsCwVal').textContent, sel: $('lsLesson').hidden, count: $('lsCount').textContent}));
   ok(W+' lesson screen slider again', r.cw && r.sel && r.val==='Top 10 words', JSON.stringify(r));
   await pg.click('#lsTrack [data-v=u]'); r = await pg.evaluate(()=>({sel: !$('lsLesson').hidden, cw: $('lsCw').hidden, kinds: ls.kinds.join()}));
-  ok(W+' back to By phoneme restores menu and kinds', r.sel && r.cw && r.kinds==='real,made', JSON.stringify(r));
+  ok(W+' back to By sound pattern restores menu and kinds', r.sel && r.cw && r.kinds==='real,made', JSON.stringify(r));
   await pg.close(); }
  await b.close(); })();

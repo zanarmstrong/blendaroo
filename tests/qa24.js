@@ -58,9 +58,9 @@ async function fresh(b, W=1024, H=768, settings={level:'x',unit:20}) {
   const rr = await pg.evaluate(() => ({ warm: !$('warmCover').hidden, score, start: !$('startCover').hidden, lesson: !$('lessonCover').hidden }));
   ok('resume after reload: no warm-up, score kept', !rr.warm && rr.score === 1, JSON.stringify(rr));
   await pg.close();
-  // 7: a saved lesson from a lesson order that no longer exists falls back to By phoneme's first lesson
+  // 7: a saved lesson from a lesson order that no longer exists falls back to By sound pattern's first lesson
   pg = await fresh(b, 1024, 768, { level: '1', unit: 7 });
-  ok('7 a lesson from an order that no longer exists falls back to By phoneme', await pg.evaluate(() => S.level === 'u' && S.unit === 5 && !('l2u3Default' in S)));
+  ok('7 a lesson from an order that no longer exists falls back to By sound pattern', await pg.evaluate(() => S.level === 'u' && S.unit === 5 && !('l2u3Default' in S)));
   await pg.close();
   // 6: 320x568 goal card fits
   pg = await fresh(b, 320, 568); await pg.click('#lsNext'); await pg.click('#goalQuick button[data-v="10"]'); await pg.click('#startBtn'); await pg.click('#warmSkip');

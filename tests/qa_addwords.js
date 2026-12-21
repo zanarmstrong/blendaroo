@@ -13,7 +13,7 @@ const path = require('path');
   let r = await pg.evaluate(() => JSON.stringify(ADDED['u-45']));
   ok('the app sorts known words itself: heart words with their hearts, decodable words, and asks about unknown ones', /"trick":\["said","friend","rain"\]/.test(r) && /"said":"s\[ai\]d"/.test(r) && /"rain":"r\[ai\]n"/.test(r) && /"real":\["ship"\]/.test(r) && /"ask":\["glorp","img"\]/.test(r), r);
   r = await pg.evaluate(() => $('addMsg').textContent + ' | ' + [...document.querySelectorAll('.kind-tag small')].map(x => x.textContent).join(' / '));
-  ok('it says what it did and why', /3 heart words, 1 decodable, 2 to ask you about/.test(r) && /until By phoneme lesson 84/.test(r), r);
+  ok('it says what it did and why', /3 heart words, 1 decodable, 2 to ask you about/.test(r) && /until By sound pattern lesson 84/.test(r), r);
   await pg.click('.add-pick[data-w="glorp"][data-to="trick"]'); await pg.waitForTimeout(80);
   await pg.click('.add-letters button[data-w="glorp"][data-i="2"]'); await pg.waitForTimeout(80);
   r = await pg.evaluate(() => ADDED['u-45'].marks.glorp); ok('an unknown word: answer "Irregular", then tap a letter for its heart', r === 'gl[o]rp', r);
@@ -28,7 +28,7 @@ const path = require('path');
   await pg.click('#addCover .x-btn');
   r = await pg.evaluate(() => ({ pv: $('lsPreview').textContent, n: $('lsCount').textContent }));
   ok('lesson preview shows "Added by you"', /Added by you/.test(r.pv) && /said/.test(r.pv), r.pv.slice(0, 120));
-  // the words come up in practice, even though heart words aren't otherwise part of By phoneme lessons
+  // the words come up in practice, even though heart words aren't otherwise part of By sound pattern lessons
   r = await pg.evaluate(() => { const p = poolFor('u', 45, ['real', 'made'], false); return ['said', 'glorp', 'ship'].map(w => { const c = p.find(x => x.w === w); return c ? (c.trick ? 'heart' : 'plain') : 'missing'; }).join(); });
   ok('added words are in the lesson (heart words as heart words)', r === 'heart,heart,plain', r);
   await pg.click('#lsNext'); await pg.click('#startBtn'); if (await pg.isVisible('#warmSkip')) await pg.click('#warmSkip');

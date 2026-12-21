@@ -100,7 +100,7 @@ async function toGoal(pg) {
   r = await pg.evaluate(() => ({ l: S.level + '-' + S.unit, ready: !$('startCover').hidden, ride: !$('rideCover').hidden }));
   ok('Next lesson: the following lesson, on the Ready card', r.l !== before && r.ready && !r.ride, JSON.stringify(r));
   await ctx.close();
-  // no made-up words (the first By phoneme lesson): the ship still flies, carrying today's words up as stars; a star for the day
+  // no made-up words (the first By sound pattern lesson): the ship still flies, carrying today's words up as stars; a star for the day
   ({ ctx, pg } = await fresh(b, 390, 844, {}, '?lesson=u-5&goal=5'));
   await toGoal(pg); await pg.evaluate(() => document.querySelectorAll('#goalWords .tile').forEach(t => t.click()));
   ok('no made-up words today', await pg.evaluate(() => todaysAliens().length === 0 && score === 5));
